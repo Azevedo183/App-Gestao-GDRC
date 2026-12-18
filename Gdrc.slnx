@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Gdrc.Core/Gdrc.Core.csproj" />
+  <Project Path="Gdrc.Data/Gdrc.Data.csproj" />
+  <Project Path="Gdrc.Desktop/Gdrc.Desktop.csproj" />
+  <Project Path="Gdrc.Tests/Gdrc.Tests.csproj" />
+</Solution>
