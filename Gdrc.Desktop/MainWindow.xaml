@@ -8,12 +8,17 @@
         Title="Gestão G.D.R. Cepões" Height="780" Width="1240" MinWidth="960" MinHeight="620">
 
     <Window.Resources>
-        <!-- Cada ViewModel é mostrado com a sua View -->
         <DataTemplate DataType="{x:Type vm:InicioViewModel}">
             <views:InicioView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:SociosViewModel}">
             <views:SociosView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DefinicoesViewModel}">
+            <views:DefinicoesView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SocioFormViewModel}">
+            <views:SocioFormView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:EmBreveViewModel}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -25,27 +30,29 @@
         </DataTemplate>
     </Window.Resources>
 
-    <DockPanel>
-        <materialDesign:ColorZone DockPanel.Dock="Top" Mode="Standard" Padding="24,10"
-                                  materialDesign:ElevationAssist.Elevation="Dp2">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Left" Text="Gestão G.D.R. Cepões" VerticalAlignment="Center"
-                           Style="{StaticResource MaterialDesignHeadline6TextBlock}" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Button Content="Início" Command="{Binding NavegarCommand}" CommandParameter="Inicio"
-                            Style="{StaticResource MaterialDesignFlatButton}" />
-                    <Button Content="Sócios" Command="{Binding NavegarCommand}" CommandParameter="Socios"
-                            Style="{StaticResource MaterialDesignFlatButton}" />
-                    <Button Content="Quotas" Command="{Binding NavegarCommand}" CommandParameter="Quotas"
-                            Style="{StaticResource MaterialDesignFlatButton}" />
-                    <Button Content="Bar" Command="{Binding NavegarCommand}" CommandParameter="Bar"
-                            Style="{StaticResource MaterialDesignFlatButton}" />
-                    <Button Content="Configurações" Command="{Binding NavegarCommand}" CommandParameter="Configuracoes"
-                            Style="{StaticResource MaterialDesignFlatButton}" />
-                </StackPanel>
-            </DockPanel>
-        </materialDesign:ColorZone>
+    <materialDesign:DialogHost Identifier="Principal" DialogTheme="Inherit">
+        <DockPanel>
+            <materialDesign:ColorZone DockPanel.Dock="Top" Mode="Standard" Padding="24,10"
+                                      materialDesign:ElevationAssist.Elevation="Dp2">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="Gestão G.D.R. Cepões" VerticalAlignment="Center"
+                               Style="{StaticResource MaterialDesignHeadline6TextBlock}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Content="Início" Command="{Binding NavegarCommand}" CommandParameter="Inicio"
+                                Style="{StaticResource MaterialDesignFlatButton}" />
+                        <Button Content="Sócios" Command="{Binding NavegarCommand}" CommandParameter="Socios"
+                                Style="{StaticResource MaterialDesignFlatButton}" />
+                        <Button Content="Quotas" Command="{Binding NavegarCommand}" CommandParameter="Quotas"
+                                Style="{StaticResource MaterialDesignFlatButton}" />
+                        <Button Content="Bar" Command="{Binding NavegarCommand}" CommandParameter="Bar"
+                                Style="{StaticResource MaterialDesignFlatButton}" />
+                        <Button Content="Configurações" Command="{Binding NavegarCommand}" CommandParameter="Configuracoes"
+                                Style="{StaticResource MaterialDesignFlatButton}" />
+                    </StackPanel>
+                </DockPanel>
+            </materialDesign:ColorZone>
 
-        <ContentControl Content="{Binding PaginaAtual}" />
-    </DockPanel>
+            <ContentControl Content="{Binding PaginaAtual}" />
+        </DockPanel>
+    </materialDesign:DialogHost>
 </Window>

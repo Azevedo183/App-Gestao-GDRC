@@ -3,8 +3,19 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
     <DockPanel Margin="40,28">
-        <TextBlock DockPanel.Dock="Top" Text="Sócios"
-                   Style="{StaticResource MaterialDesignHeadline4TextBlock}" />
+        <DockPanel DockPanel.Dock="Top">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Editar" Command="{Binding EditarCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+                <Button Margin="8,0,0,0" Command="{Binding NovoCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" />
+                        <TextBlock Text="Novo sócio" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBlock Text="Sócios" Style="{StaticResource MaterialDesignHeadline4TextBlock}" />
+        </DockPanel>
 
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,16">
             <TextBox Width="280" Style="{StaticResource MaterialDesignOutlinedTextBox}"
@@ -12,14 +23,17 @@
                      Text="{Binding Pesquisa, UpdateSourceTrigger=PropertyChanged}" />
             <CheckBox Content="Só sócios ativos" IsChecked="{Binding ApenasAtivos}"
                       Margin="24,0,0,0" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Resumo}" Margin="24,0,0,0"
-                       VerticalAlignment="Center" Opacity="0.7" />
+            <TextBlock Text="{Binding Resumo}" Margin="24,0,0,0" VerticalAlignment="Center" Opacity="0.7" />
         </StackPanel>
 
         <materialDesign:Card UniformCornerRadius="8">
-            <DataGrid ItemsSource="{Binding Socios}" AutoGenerateColumns="False" IsReadOnly="True"
+            <DataGrid ItemsSource="{Binding Socios}" SelectedItem="{Binding Selecionado}"
+                      AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
                       CanUserAddRows="False" HeadersVisibility="Column"
                       Style="{StaticResource MaterialDesignDataGrid}">
+                <DataGrid.InputBindings>
+                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding EditarCommand}" />
+                </DataGrid.InputBindings>
                 <DataGrid.RowStyle>
                     <Style TargetType="DataGridRow" BasedOn="{StaticResource MaterialDesignDataGridRow}">
                         <Style.Triggers>
