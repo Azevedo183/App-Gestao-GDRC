@@ -62,6 +62,7 @@ public class Movimento
     // Quotas
     public int? SocioId { get; set; }
     public Socio? Socio { get; set; }
+    public int? AnoQuota { get; set; }   // ano a que a quota se refere (vazio nos adiantamentos)
 
     // Despesas
     public int? FornecedorId { get; set; }
