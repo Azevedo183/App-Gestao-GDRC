@@ -1,0 +1,28 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Gdrc.Desktop.ViewModels;
+
+/// <summary>Página provisória para as secções que ainda não existem.</summary>
+public record EmBreveViewModel(string Titulo);
+
+public partial class MainViewModel : ObservableObject
+{
+    [ObservableProperty] private object? _paginaAtual;
+
+    public MainViewModel() => Navegar("Inicio");
+
+    [RelayCommand]
+    public void Navegar(string destino)
+    {
+        PaginaAtual = destino switch
+        {
+            "Inicio" => new InicioViewModel(Navegar),
+            "Socios" => new SociosViewModel(),
+            "Quotas" => new EmBreveViewModel("Quotas"),
+            "Bar" => new EmBreveViewModel("Bar"),
+            "Configuracoes" => new EmBreveViewModel("Configurações"),
+            _ => new EmBreveViewModel(destino)
+        };
+    }
+}

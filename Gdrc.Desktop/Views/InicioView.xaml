@@ -1,0 +1,94 @@
+﻿<UserControl x:Class="Gdrc.Desktop.Views.InicioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="40,28">
+
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Hoje}" VerticalAlignment="Top" Opacity="0.7" />
+                <StackPanel>
+                    <TextBlock Text="Olá, Direção" Style="{StaticResource MaterialDesignHeadline3TextBlock}" />
+                    <TextBlock Text="Painel geral de gestão — G.D.R. de Cepões · Lamego" Opacity="0.7" />
+                </StackPanel>
+            </DockPanel>
+
+            <TextBlock Text="{Binding Aviso}" Foreground="#C62828" Margin="0,12,0,0" />
+
+            <!-- Indicadores -->
+            <UniformGrid Columns="3" Margin="-8,24,-8,0">
+                <materialDesign:Card Margin="8" UniformCornerRadius="8">
+                    <Grid>
+                        <Border Height="4" VerticalAlignment="Top" Background="#1E3FBF" />
+                        <materialDesign:PackIcon Kind="AccountGroup" Width="28" Height="28"
+                                                 Foreground="#1E3FBF" HorizontalAlignment="Right" Margin="20" />
+                        <StackPanel Margin="20,24,20,18">
+                            <TextBlock Text="Sócios ativos" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                            <TextBlock Text="{Binding SociosAtivos}" FontSize="38" FontWeight="Bold" />
+                            <TextBlock Text="{Binding SociosTotal, StringFormat=de {0} registados}" Opacity="0.7" />
+                        </StackPanel>
+                    </Grid>
+                </materialDesign:Card>
+
+                <materialDesign:Card Margin="8" UniformCornerRadius="8">
+                    <Grid>
+                        <Border Height="4" VerticalAlignment="Top" Background="#D32F2F" />
+                        <materialDesign:PackIcon Kind="ClockAlertOutline" Width="28" Height="28"
+                                                 Foreground="#D32F2F" HorizontalAlignment="Right" Margin="20" />
+                        <StackPanel Margin="20,24,20,18">
+                            <TextBlock Text="Quotas em atraso" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                            <TextBlock Text="{Binding QuotasEmAtraso}" FontSize="38" FontWeight="Bold" />
+                            <TextBlock Text="Sócios em dívida" Opacity="0.7" />
+                        </StackPanel>
+                    </Grid>
+                </materialDesign:Card>
+
+                <materialDesign:Card Margin="8" UniformCornerRadius="8">
+                    <Grid>
+                        <Border Height="4" VerticalAlignment="Top" Background="#F9A825" />
+                        <materialDesign:PackIcon Kind="CashRegister" Width="28" Height="28"
+                                                 Foreground="#F9A825" HorizontalAlignment="Right" Margin="20" />
+                        <StackPanel Margin="20,24,20,18">
+                            <TextBlock Text="Último fecho de bar" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                            <TextBlock Text="{Binding UltimoFecho}" FontSize="38" FontWeight="Bold" />
+                            <TextBlock Text="{Binding UltimoFechoData}" Opacity="0.7" />
+                        </StackPanel>
+                    </Grid>
+                </materialDesign:Card>
+            </UniformGrid>
+
+            <!-- Ações rápidas -->
+            <TextBlock Text="Ações rápidas" Style="{StaticResource MaterialDesignHeadline6TextBlock}" Margin="0,32,0,0" />
+
+            <UniformGrid Columns="3" Margin="-8,12,-8,0">
+                <materialDesign:Card Margin="8" Padding="20" UniformCornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Registar quotas" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                        <TextBlock Text="Lançar pagamentos de quotas dos sócios." Opacity="0.7"
+                                   TextWrapping="Wrap" Margin="0,4,0,16" />
+                        <Button Content="Abrir registo" Command="{Binding IrParaCommand}" CommandParameter="Quotas" />
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Margin="8" Padding="20" UniformCornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Efetuar fecho de bar" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                        <TextBlock Text="Registar a caixa do dia e as despesas do bar." Opacity="0.7"
+                                   TextWrapping="Wrap" Margin="0,4,0,16" />
+                        <Button Content="Fechar caixa" Command="{Binding IrParaCommand}" CommandParameter="Bar"
+                                Background="#D32F2F" BorderBrush="#D32F2F" />
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Margin="8" Padding="20" UniformCornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Lista de sócios" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                        <TextBlock Text="Consultar fichas, quotas e situação dos sócios." Opacity="0.7"
+                                   TextWrapping="Wrap" Margin="0,4,0,16" />
+                        <Button Content="Ver sócios" Command="{Binding IrParaCommand}" CommandParameter="Socios" />
+                    </StackPanel>
+                </materialDesign:Card>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
