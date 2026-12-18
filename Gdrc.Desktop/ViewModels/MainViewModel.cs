@@ -20,7 +20,7 @@ public partial class MainViewModel : ObservableObject
             "Inicio" => new InicioViewModel(Navegar),
             "Socios" => new SociosViewModel(),
             "Quotas" => new QuotasViewModel(),
-            "Bar" => new EmBreveViewModel("Bar"),
+            "Bar" => new BarViewModel(),
             "Configuracoes" => new DefinicoesViewModel(),
             _ => new EmBreveViewModel(destino)
         };

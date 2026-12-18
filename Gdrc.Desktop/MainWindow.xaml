@@ -23,6 +23,9 @@
         <DataTemplate DataType="{x:Type vm:QuotasViewModel}">
             <views:QuotasView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BarViewModel}">
+            <views:BarView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:EmBreveViewModel}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Titulo}" HorizontalAlignment="Center"
