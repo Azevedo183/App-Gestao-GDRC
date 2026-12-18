@@ -26,6 +26,9 @@
         <DataTemplate DataType="{x:Type vm:BarViewModel}">
             <views:BarView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DespesasViewModel}">
+            <views:DespesasView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:EmBreveViewModel}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Titulo}" HorizontalAlignment="Center"
@@ -51,6 +54,8 @@
                         <Button Content="Quotas" Command="{Binding NavegarCommand}" CommandParameter="Quotas"
                                 Style="{StaticResource MaterialDesignFlatButton}" />
                         <Button Content="Bar" Command="{Binding NavegarCommand}" CommandParameter="Bar"
+                                Style="{StaticResource MaterialDesignFlatButton}" />
+                        <Button Content="Despesas" Command="{Binding NavegarCommand}" CommandParameter="Despesas"
                                 Style="{StaticResource MaterialDesignFlatButton}" />
                         <Button Content="Configurações" Command="{Binding NavegarCommand}" CommandParameter="Configuracoes"
                                 Style="{StaticResource MaterialDesignFlatButton}" />
