@@ -21,7 +21,7 @@ public partial class MainViewModel : ObservableObject
             "Socios" => new SociosViewModel(),
             "Quotas" => new EmBreveViewModel("Quotas"),
             "Bar" => new EmBreveViewModel("Bar"),
-            "Configuracoes" => new EmBreveViewModel("Configurações"),
+            "Configuracoes" => new DefinicoesViewModel(),
             _ => new EmBreveViewModel(destino)
         };
     }
