@@ -20,6 +20,7 @@ public partial class MainViewModel : ObservableObject
             "Inicio" => new InicioViewModel(Navegar),
             "Socios" => new SociosViewModel(),
             "Quotas" => new QuotasViewModel(),
+            "Tesouraria" => new TesourariaViewModel(),
             "Bar" => new BarViewModel(),
             "Despesas" => new DespesasViewModel(),
             "Configuracoes" => new DefinicoesViewModel(),
