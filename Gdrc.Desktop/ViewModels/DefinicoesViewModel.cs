@@ -1,31 +1,53 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gdrc.Core;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.ObjectModel;
-using System.Globalization;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Gdrc.Desktop.ViewModels;
 
 public record QuotaLinha(int Ano, decimal Valor);
+public record ContaLinha(string Nome, decimal SaldoInicial, decimal SaldoAtual);
 
 public partial class DefinicoesViewModel : ObservableObject
 {
+    // Quotas
     [ObservableProperty] private string _novoAno = DateTime.Today.Year.ToString();
     [ObservableProperty] private string _novoValor = "";
     [ObservableProperty] private string _erro = "";
-
     public ObservableCollection<QuotaLinha> Quotas { get; } = new();
 
-    public DefinicoesViewModel() => Carregar();
+    // Contas
+    [ObservableProperty] private string _novaContaNome = "";
+    [ObservableProperty] private string _novaContaSaldo = "0";
+    [ObservableProperty] private string _erroConta = "";
+    public ObservableCollection<ContaLinha> Contas { get; } = new();
 
-    private void Carregar()
+    public DefinicoesViewModel()
+    {
+        CarregarQuotas();
+        CarregarContas();
+    }
+
+    private void CarregarQuotas()
     {
         Quotas.Clear();
         using var db = App.AbrirDb();
         foreach (var q in db.QuotasAnuais.AsNoTracking().ToList().OrderByDescending(q => q.Ano))
             Quotas.Add(new QuotaLinha(q.Ano, q.Valor));
+    }
+
+    private void CarregarContas()
+    {
+        Contas.Clear();
+        using var db = App.AbrirDb();
+        var movimentos = db.Movimentos.AsNoTracking().ToList();
+        foreach (var c in db.Contas.AsNoTracking().ToList().OrderBy(c => c.Nome))
+        {
+            var saldo = c.SaldoInicial + movimentos.Where(m => m.ContaId == c.Id).Sum(m => m.Valor);
+            Contas.Add(new ContaLinha(c.Nome, c.SaldoInicial, saldo));
+        }
     }
 
     [RelayCommand]
@@ -50,6 +72,37 @@ public partial class DefinicoesViewModel : ObservableObject
         db.SaveChanges();
 
         NovoValor = "";
-        Carregar();
+        CarregarQuotas();
+    }
+
+    [RelayCommand]
+    private void AdicionarConta()
+    {
+        ErroConta = "";
+        var nome = NovaContaNome.Trim();
+        if (nome == "")
+        {
+            ErroConta = "Indica o nome da conta.";
+            return;
+        }
+        if (!decimal.TryParse(NovaContaSaldo, NumberStyles.Number, CultureInfo.CurrentCulture, out var saldo))
+        {
+            ErroConta = "Saldo inicial inválido (por exemplo 0 ou 948,54).";
+            return;
+        }
+
+        using var db = App.AbrirDb();
+        if (db.Contas.Any(c => c.Nome.ToLower() == nome.ToLower()))
+        {
+            ErroConta = "Já existe uma conta com esse nome.";
+            return;
+        }
+
+        db.Contas.Add(new Conta { Nome = nome, SaldoInicial = saldo });
+        db.SaveChanges();
+
+        NovaContaNome = "";
+        NovaContaSaldo = "0";
+        CarregarContas();
     }
 }

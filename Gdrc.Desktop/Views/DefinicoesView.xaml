@@ -2,37 +2,72 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
-    <StackPanel Margin="40,28" MaxWidth="640" HorizontalAlignment="Left">
-        <TextBlock Text="Configurações" Style="{StaticResource MaterialDesignHeadline4TextBlock}" />
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="40,28" MaxWidth="700" HorizontalAlignment="Left">
+            <TextBlock Text="Configurações" Style="{StaticResource MaterialDesignHeadline4TextBlock}" />
 
-        <materialDesign:Card Margin="0,24,0,0" Padding="24" UniformCornerRadius="8">
-            <StackPanel>
-                <TextBlock Text="Quota anual" Style="{StaticResource MaterialDesignHeadline6TextBlock}" />
-                <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,16"
-                           Text="Valor da quota a partir de cada ano. Um ano sem valor próprio usa o do último ano definido. Atenção: alterar um ano passado recalcula as dívidas desse ano." />
+            <!-- Quota anual -->
+            <materialDesign:Card Margin="0,24,0,0" Padding="24" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Quota anual" Style="{StaticResource MaterialDesignHeadline6TextBlock}" />
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,16"
+                               Text="Valor da quota a partir de cada ano. Um ano sem valor próprio usa o do último ano definido. Atenção: alterar um ano passado recalcula as dívidas desse ano." />
 
-                <StackPanel Orientation="Horizontal">
-                    <TextBox Width="110" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                             materialDesign:HintAssist.Hint="Ano"
-                             Text="{Binding NovoAno, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBox Width="130" Margin="16,0,0,0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                             materialDesign:HintAssist.Hint="Valor (€)"
-                             Text="{Binding NovoValor, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button Content="Definir" Margin="24,0,0,0" VerticalAlignment="Bottom"
-                            Command="{Binding DefinirCommand}" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox Width="110" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                 materialDesign:HintAssist.Hint="Ano"
+                                 Text="{Binding NovoAno, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Width="130" Margin="16,0,0,0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                 materialDesign:HintAssist.Hint="Valor (€)"
+                                 Text="{Binding NovoValor, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Content="Definir" Margin="24,0,0,0" VerticalAlignment="Bottom"
+                                Command="{Binding DefinirCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding Erro}" Foreground="#C62828" Margin="0,8,0,0" />
+
+                    <DataGrid ItemsSource="{Binding Quotas}" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" HeadersVisibility="Column" Margin="0,16,0,0"
+                              Style="{StaticResource MaterialDesignDataGrid}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Ano" Binding="{Binding Ano}" Width="120" />
+                            <DataGridTextColumn Header="Valor" Binding="{Binding Valor, StringFormat={}{0:C2}}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </StackPanel>
+            </materialDesign:Card>
 
-                <TextBlock Text="{Binding Erro}" Foreground="#C62828" Margin="0,8,0,0" />
+            <!-- Contas -->
+            <materialDesign:Card Margin="0,24,0,0" Padding="24" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Contas" Style="{StaticResource MaterialDesignHeadline6TextBlock}" />
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,16"
+                               Text="Onde está o dinheiro do clube: Banco, Caixa Clube, Bar Principal, Bar do Campo… O saldo atual é o saldo inicial mais todos os movimentos." />
 
-                <DataGrid ItemsSource="{Binding Quotas}" AutoGenerateColumns="False" IsReadOnly="True"
-                          CanUserAddRows="False" HeadersVisibility="Column" Margin="0,16,0,0"
-                          Style="{StaticResource MaterialDesignDataGrid}">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Ano" Binding="{Binding Ano}" Width="120" />
-                        <DataGridTextColumn Header="Valor" Binding="{Binding Valor, StringFormat={}{0:C2}}" Width="*" />
-                    </DataGrid.Columns>
-                </DataGrid>
-            </StackPanel>
-        </materialDesign:Card>
-    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox Width="220" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                 materialDesign:HintAssist.Hint="Nome da conta"
+                                 Text="{Binding NovaContaNome, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Width="150" Margin="16,0,0,0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                 materialDesign:HintAssist.Hint="Saldo inicial (€)"
+                                 Text="{Binding NovaContaSaldo, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Content="Adicionar" Margin="24,0,0,0" VerticalAlignment="Bottom"
+                                Command="{Binding AdicionarContaCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding ErroConta}" Foreground="#C62828" Margin="0,8,0,0" />
+
+                    <DataGrid ItemsSource="{Binding Contas}" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" HeadersVisibility="Column" Margin="0,16,0,0"
+                              Style="{StaticResource MaterialDesignDataGrid}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Conta" Binding="{Binding Nome}" Width="*" />
+                            <DataGridTextColumn Header="Saldo inicial" Binding="{Binding SaldoInicial, StringFormat={}{0:C2}}" Width="140" />
+                            <DataGridTextColumn Header="Saldo atual" Binding="{Binding SaldoAtual, StringFormat={}{0:C2}}" Width="140" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </materialDesign:Card>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
