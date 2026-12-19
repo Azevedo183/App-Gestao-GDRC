@@ -18,11 +18,20 @@ public partial class MainViewModel : ObservableObject
         PaginaAtual = destino switch
         {
             "Inicio" => new InicioViewModel(Navegar),
+
+            // Páginas centrais
+            "Secretaria" => new SecretariaCentralViewModel(Navegar, AbrirFicha),
+            "Tesouraria" => new TesourariaCentralViewModel(Navegar),
+
+            // Secretaria
             "Socios" => new SociosViewModel(AbrirFicha),
             "Quotas" => new QuotasViewModel(),
+
+            // Tesouraria
             "Bar" => new BarViewModel(),
             "Despesas" => new DespesasViewModel(),
-            "Tesouraria" => new TesourariaViewModel(),
+            "Movimentos" => new TesourariaViewModel(),   // receitas e transferências
+
             "Configuracoes" => new DefinicoesViewModel(),
             _ => new EmBreveViewModel(destino)
         };

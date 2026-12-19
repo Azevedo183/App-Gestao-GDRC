@@ -38,6 +38,13 @@
         <DataTemplate DataType="{x:Type vm:QuotaFormViewModel}">
             <views:QuotaFormView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SecretariaCentralViewModel}">
+            <views:SecretariaCentralView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TesourariaCentralViewModel}">
+            <views:TesourariaCentralView />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:EmBreveViewModel}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Titulo}" HorizontalAlignment="Center"
@@ -58,13 +65,7 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Button Content="Início" Command="{Binding NavegarCommand}" CommandParameter="Inicio"
                                 Style="{StaticResource MaterialDesignFlatButton}" />
-                        <Button Content="Sócios" Command="{Binding NavegarCommand}" CommandParameter="Socios"
-                                Style="{StaticResource MaterialDesignFlatButton}" />
-                        <Button Content="Quotas" Command="{Binding NavegarCommand}" CommandParameter="Quotas"
-                                Style="{StaticResource MaterialDesignFlatButton}" />
-                        <Button Content="Bar" Command="{Binding NavegarCommand}" CommandParameter="Bar"
-                                Style="{StaticResource MaterialDesignFlatButton}" />
-                        <Button Content="Despesas" Command="{Binding NavegarCommand}" CommandParameter="Despesas"
+                        <Button Content="Secretaria" Command="{Binding NavegarCommand}" CommandParameter="Secretaria"
                                 Style="{StaticResource MaterialDesignFlatButton}" />
                         <Button Content="Tesouraria" Command="{Binding NavegarCommand}" CommandParameter="Tesouraria"
                                 Style="{StaticResource MaterialDesignFlatButton}" />
