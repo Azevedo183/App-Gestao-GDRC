@@ -2,19 +2,39 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="40,28">
+            <StackPanel.InputBindings>
+                <KeyBinding Key="Return" Command="{Binding EnterCommand}" />
+            </StackPanel.InputBindings>
+
             <TextBlock Text="Registar quotas" Style="{StaticResource MaterialDesignHeadline4TextBlock}" />
 
             <materialDesign:Card Margin="0,20,0,0" Padding="24" UniformCornerRadius="8">
                 <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBox Width="120" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                                 materialDesign:HintAssist.Hint="Nº sócio"
-                                 Text="{Binding NumeroSocio, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="{Binding InfoSocio}" Margin="20,0,0,4"
-                                   VerticalAlignment="Bottom" FontWeight="SemiBold" />
-                    </StackPanel>
+                    <!-- Pesquisa do sócio -->
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Command="{Binding LimparSocioCommand}"
+                                Style="{StaticResource MaterialDesignIconButton}" ToolTip="Limpar"
+                                VerticalAlignment="Bottom">
+                            <materialDesign:PackIcon Kind="Close" />
+                        </Button>
+                        <TextBox Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                 materialDesign:HintAssist.Hint="Sócio: escreve o nome ou o número"
+                                 Text="{Binding Pesquisa, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+
+                    <materialDesign:Card Margin="0,4,0,0" MaxHeight="240"
+                                         Visibility="{Binding MostrarResultados, Converter={StaticResource BoolToVis}}">
+                        <ListBox ItemsSource="{Binding Resultados}"
+                                 SelectedItem="{Binding ResultadoSelecionado}" />
+                    </materialDesign:Card>
+
+                    <TextBlock Text="{Binding InfoSocio}" FontWeight="SemiBold" Margin="0,8,0,0" />
 
                     <WrapPanel Margin="0,16,0,0">
                         <DatePicker Width="170" Margin="0,0,16,12"
@@ -47,8 +67,7 @@
                     <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,12,0,0" />
                     <TextBlock Text="{Binding Mensagem}" Foreground="#2E7D32" Margin="0,12,0,0" />
 
-                    <Button Margin="0,12,0,0" HorizontalAlignment="Left" IsDefault="True"
-                            Command="{Binding RegistarCommand}">
+                    <Button Margin="0,12,0,0" HorizontalAlignment="Left" Command="{Binding RegistarCommand}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="Check" VerticalAlignment="Center" />
                             <TextBlock Text="Registar pagamento" Margin="6,0,0,0" />

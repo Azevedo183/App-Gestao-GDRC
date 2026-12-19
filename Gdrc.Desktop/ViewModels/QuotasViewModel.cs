@@ -1,24 +1,36 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gdrc.Core;
 using Gdrc.Data;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.ObjectModel;
-using System.Globalization;
-using System.Windows;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Gdrc.Desktop.ViewModels;
 
 public record ContaOpcao(int Id, string Nome);
+
+public record SocioOpcao(int Id, int Numero, string Nome)
+{
+    public override string ToString() => $"{Numero} — {Nome}";
+}
 
 public record PagamentoLinha(int Id, DateOnly Data, int NumeroSocio, string Nome,
     decimal Valor, string Conta, string? Observacoes);
 
 public partial class QuotasViewModel : ObservableObject
 {
-    [ObservableProperty] private string _numeroSocio = "";
+    private readonly List<SocioOpcao> _socios;
+
+    // Pesquisa de sócio
+    [ObservableProperty] private string _pesquisa = "";
+    [ObservableProperty] private SocioOpcao? _socioEscolhido;
+    [ObservableProperty] private SocioOpcao? _resultadoSelecionado;
+    [ObservableProperty] private bool _mostrarResultados;
     [ObservableProperty] private string _infoSocio = "";
+
+    // Pagamento
     [ObservableProperty] private DateTime? _data = DateTime.Today;
     [ObservableProperty] private string _valor = "";
     [ObservableProperty] private string _anoReferencia = DateTime.Today.Year.ToString();
@@ -34,6 +46,7 @@ public partial class QuotasViewModel : ObservableObject
 
     public MeioPagamento[] Meios { get; } = Enum.GetValues<MeioPagamento>();
     public ObservableCollection<ContaOpcao> Contas { get; } = new();
+    public ObservableCollection<SocioOpcao> Resultados { get; } = new();
     public ObservableCollection<PagamentoLinha> Pagamentos { get; } = new();
 
     public QuotasViewModel()
@@ -42,30 +55,60 @@ public partial class QuotasViewModel : ObservableObject
         {
             foreach (var c in db.Contas.AsNoTracking().ToList().OrderBy(c => c.Nome))
                 Contas.Add(new ContaOpcao(c.Id, c.Nome));
+
+            _socios = db.Socios.AsNoTracking().ToList()
+                .OrderBy(s => s.Numero)
+                .Select(s => new SocioOpcao(s.Id, s.Numero, s.Nome))
+                .ToList();
         }
-        ContaSelecionada = Contas.FirstOrDefault();
+        ContaSelecionada = Contas.FirstOrDefault(c => c.Nome.Contains("Bar", StringComparison.OrdinalIgnoreCase))
+                           ?? Contas.FirstOrDefault();
         CarregarPagamentos();
     }
 
-    /// <summary>Ao escrever o nº de sócio, mostra o nome e a situação e sugere o valor.</summary>
-    partial void OnNumeroSocioChanged(string value)
-    {
-        InfoSocio = "";
-        if (!int.TryParse(value, out var numero)) return;
+    // ---------- pesquisa ----------
 
-        using var db = App.AbrirDb();
-        var socio = db.Socios.AsNoTracking().FirstOrDefault(s => s.Numero == numero);
-        if (socio is null)
+    partial void OnPesquisaChanged(string value)
+    {
+        if (SocioEscolhido is not null)
         {
-            InfoSocio = "Sócio não encontrado.";
-            return;
+            if (value == SocioEscolhido.ToString()) return;   // é o texto do próprio sócio escolhido
+            SocioEscolhido = null;                            // começou a escrever outra pesquisa
+            InfoSocio = "";
         }
 
+        Resultados.Clear();
+        var termo = Textos.Normalizar(value.Trim());
+        if (termo != "")
+        {
+            var encontrados = _socios
+                .Where(s => Textos.Normalizar(s.Nome).Contains(termo) || s.Numero.ToString() == termo)
+                .Take(8);
+            foreach (var s in encontrados) Resultados.Add(s);
+        }
+        MostrarResultados = Resultados.Count > 0;
+    }
+
+    partial void OnResultadoSelecionadoChanged(SocioOpcao? value)
+    {
+        if (value is not null) Escolher(value);
+    }
+
+    private void Escolher(SocioOpcao socio)
+    {
+        SocioEscolhido = socio;
+        Pesquisa = socio.ToString();
+        Resultados.Clear();
+        MostrarResultados = false;
+        ResultadoSelecionado = null;
+
+        // Mostra a situação e sugere o valor em dívida
+        using var db = App.AbrirDb();
         try
         {
             var p = ConsultasSocios.Posicoes(db, DateTime.Today.Year)
                 .First(x => x.Socio.Id == socio.Id).Posicao;
-            InfoSocio = $"{socio.Nome} — {Descrever(p)}";
+            InfoSocio = $"{socio.Nome} — {Textos.Descrever(p)}";
             Valor = p.Divida > 0 ? p.Divida.ToString("0.##") : "";
         }
         catch (InvalidOperationException)   // quotas ainda não definidas
@@ -74,13 +117,28 @@ public partial class QuotasViewModel : ObservableObject
         }
     }
 
-    private static string Descrever(PosicaoQuotas p) => p.Situacao switch
+    [RelayCommand]
+    private void LimparSocio()
     {
-        SituacaoQuotas.EmDivida => $"em dívida {p.Divida:C2}",
-        SituacaoQuotas.Credito => $"com {-p.Divida:C2} adiantados",
-        SituacaoQuotas.EmDia => "em dia",
-        _ => "sem quota a pagar (inativo)"
-    };
+        SocioEscolhido = null;
+        Pesquisa = "";
+        InfoSocio = "";
+        Valor = "";
+    }
+
+    /// <summary>Enter: sem sócio escolhido escolhe o primeiro resultado; com sócio, regista.</summary>
+    [RelayCommand]
+    private void Enter()
+    {
+        if (SocioEscolhido is null)
+        {
+            if (Resultados.Count > 0) Escolher(Resultados[0]);
+            return;
+        }
+        Registar();
+    }
+
+    // ---------- registar / anular ----------
 
     [RelayCommand]
     private void Registar()
@@ -88,9 +146,9 @@ public partial class QuotasViewModel : ObservableObject
         Erro = "";
         Mensagem = "";
 
-        if (!int.TryParse(NumeroSocio, out var numero))
+        if (SocioEscolhido is null)
         {
-            Erro = "Indica o número de sócio.";
+            Erro = "Escolhe primeiro o sócio (escreve o nome ou o número).";
             return;
         }
         if (!decimal.TryParse(Valor, NumberStyles.Number, CultureInfo.CurrentCulture, out var valor) || valor <= 0)
@@ -111,12 +169,7 @@ public partial class QuotasViewModel : ObservableObject
         int? ano = int.TryParse(AnoReferencia, out var a) ? a : null;
 
         using var db = App.AbrirDb();
-        var socio = db.Socios.FirstOrDefault(s => s.Numero == numero);
-        if (socio is null)
-        {
-            Erro = $"Não existe o sócio nº {numero}.";
-            return;
-        }
+        var socio = db.Socios.First(s => s.Id == SocioEscolhido.Id);
 
         db.Movimentos.Add(new Movimento
         {
@@ -133,8 +186,7 @@ public partial class QuotasViewModel : ObservableObject
         db.SaveChanges();
 
         Mensagem = $"Registado: {valor:C2} de {socio.Nome}.";
-        NumeroSocio = "";
-        Valor = "";
+        LimparSocio();
         Observacoes = "";
         CarregarPagamentos();
     }
