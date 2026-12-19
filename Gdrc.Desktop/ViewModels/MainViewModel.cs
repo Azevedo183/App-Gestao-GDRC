@@ -18,13 +18,16 @@ public partial class MainViewModel : ObservableObject
         PaginaAtual = destino switch
         {
             "Inicio" => new InicioViewModel(Navegar),
-            "Socios" => new SociosViewModel(),
+            "Socios" => new SociosViewModel(AbrirFicha),
             "Quotas" => new QuotasViewModel(),
-            "Tesouraria" => new TesourariaViewModel(),
             "Bar" => new BarViewModel(),
             "Despesas" => new DespesasViewModel(),
+            "Tesouraria" => new TesourariaViewModel(),
             "Configuracoes" => new DefinicoesViewModel(),
             _ => new EmBreveViewModel(destino)
         };
     }
+
+    public void AbrirFicha(int socioId) =>
+        PaginaAtual = new FichaSocioViewModel(socioId, () => Navegar("Socios"));
 }

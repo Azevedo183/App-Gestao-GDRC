@@ -32,6 +32,12 @@
         <DataTemplate DataType="{x:Type vm:TesourariaViewModel}">
             <views:TesourariaView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FichaSocioViewModel}">
+            <views:FichaSocioView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:QuotaFormViewModel}">
+            <views:QuotaFormView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:EmBreveViewModel}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Titulo}" HorizontalAlignment="Center"
