@@ -5,7 +5,8 @@
     <DockPanel Margin="40,28">
         <DockPanel DockPanel.Dock="Top">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="Editar" Command="{Binding EditarCommand}"
+                <Button Content="Ver ficha" Command="{Binding VerFichaCommand}"
+                        CommandParameter="{Binding Selecionado}"
                         Style="{StaticResource MaterialDesignOutlinedButton}" />
                 <Button Margin="8,0,0,0" Command="{Binding NovoCommand}">
                     <StackPanel Orientation="Horizontal">
@@ -18,10 +19,12 @@
         </DockPanel>
 
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,16">
-            <TextBox Width="280" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                     materialDesign:HintAssist.Hint="Pesquisar por nome"
+            <TextBox Width="300" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     materialDesign:HintAssist.Hint="Pesquisar por nome ou nº"
                      Text="{Binding Pesquisa, UpdateSourceTrigger=PropertyChanged}" />
             <CheckBox Content="Só sócios ativos" IsChecked="{Binding ApenasAtivos}"
+                      Margin="24,0,0,0" VerticalAlignment="Center" />
+            <CheckBox Content="Só sem cartão" IsChecked="{Binding SemCartao}"
                       Margin="24,0,0,0" VerticalAlignment="Center" />
             <TextBlock Text="{Binding Resumo}" Margin="24,0,0,0" VerticalAlignment="Center" Opacity="0.7" />
         </StackPanel>
@@ -32,10 +35,48 @@
                       CanUserAddRows="False" HeadersVisibility="Column"
                       Style="{StaticResource MaterialDesignDataGrid}">
                 <DataGrid.InputBindings>
-                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding EditarCommand}" />
+                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding VerFichaCommand}"
+                                  CommandParameter="{Binding Selecionado}" />
                 </DataGrid.InputBindings>
                 <DataGrid.RowStyle>
                     <Style TargetType="DataGridRow" BasedOn="{StaticResource MaterialDesignDataGridRow}">
+                        <!-- O menu precisa de chegar ao ViewModel da lista: guardamo-lo no Tag da linha -->
+                        <Setter Property="Tag"
+                                Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                        <Setter Property="ContextMenu">
+                            <Setter.Value>
+                                <ContextMenu>
+                                    <MenuItem Header="Ver ficha"
+                                              Command="{Binding PlacementTarget.Tag.VerFichaCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon>
+                                            <materialDesign:PackIcon Kind="AccountDetails" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Registar quota…"
+                                              Command="{Binding PlacementTarget.Tag.RegistarQuotaCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon>
+                                            <materialDesign:PackIcon Kind="CashPlus" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Editar…"
+                                              Command="{Binding PlacementTarget.Tag.EditarCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon>
+                                            <materialDesign:PackIcon Kind="Pencil" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <MenuItem Header="Alternar cartão (entregue / pendente)"
+                                              Command="{Binding PlacementTarget.Tag.AlternarCartaoCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Icon>
+                                            <materialDesign:PackIcon Kind="CardAccountDetailsOutline" />
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </Setter.Value>
+                        </Setter>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Situacao}" Value="Em dívida">
                                 <Setter Property="Foreground" Value="#C62828" />
@@ -47,6 +88,7 @@
                     <DataGridTextColumn Header="Nº" Binding="{Binding Numero}" Width="70" />
                     <DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="*" />
                     <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="90" />
+                    <DataGridTextColumn Header="Cartão" Binding="{Binding Cartao}" Width="90" />
                     <DataGridTextColumn Header="Devido" Binding="{Binding Devido, StringFormat={}{0:C2}}" Width="100" />
                     <DataGridTextColumn Header="Pago" Binding="{Binding Pago, StringFormat={}{0:C2}}" Width="100" />
                     <DataGridTextColumn Header="Dívida" Binding="{Binding Divida, StringFormat={}{0:C2}}" Width="100" />

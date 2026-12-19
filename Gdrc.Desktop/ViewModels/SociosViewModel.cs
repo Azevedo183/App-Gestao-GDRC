@@ -3,30 +3,33 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gdrc.Core;
 using Gdrc.Data;
-using MaterialDesignThemes.Wpf;
 
 namespace Gdrc.Desktop.ViewModels;
 
-public record SocioLinha(int Id, int Numero, string Nome, string Estado,
+public record SocioLinha(int Id, int Numero, string Nome, string Estado, string Cartao,
     decimal Devido, decimal Pago, decimal Divida, string Situacao);
 
 public partial class SociosViewModel : ObservableObject
 {
+    private readonly Action<int> _abrirFicha;
     private List<SocioPosicao> _todos = new();
 
     [ObservableProperty] private bool _apenasAtivos = true;
+    [ObservableProperty] private bool _semCartao;
     [ObservableProperty] private string _pesquisa = "";
     [ObservableProperty] private string _resumo = "";
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(EditarCommand))]
-    private SocioLinha? _selecionado;
+    [ObservableProperty] private SocioLinha? _selecionado;
 
     public ObservableCollection<SocioLinha> Socios { get; } = new();
 
-    public SociosViewModel() => Carregar();
+    public SociosViewModel(Action<int> abrirFicha)
+    {
+        _abrirFicha = abrirFicha;
+        Carregar();
+    }
 
     partial void OnApenasAtivosChanged(bool value) => Filtrar();
+    partial void OnSemCartaoChanged(bool value) => Filtrar();
     partial void OnPesquisaChanged(string value) => Filtrar();
 
     private void Carregar()
@@ -49,44 +52,56 @@ public partial class SociosViewModel : ObservableObject
     private void Filtrar()
     {
         Socios.Clear();
+        var termo = Textos.Normalizar(Pesquisa.Trim());
+
         var linhas = _todos
             .Where(p => !ApenasAtivos || p.Socio.Estado == EstadoSocio.Ativo)
-            .Where(p => Pesquisa == "" ||
-                        p.Socio.Nome.Contains(Pesquisa, StringComparison.CurrentCultureIgnoreCase));
+            .Where(p => !SemCartao || p.Socio.Cartao == EstadoCartao.Pendente)
+            .Where(p => termo == "" ||
+                        Textos.Normalizar(p.Socio.Nome).Contains(termo) ||
+                        p.Socio.Numero.ToString() == termo);
 
         foreach (var p in linhas)
             Socios.Add(new SocioLinha(p.Socio.Id, p.Socio.Numero, p.Socio.Nome, p.Socio.Estado.ToString(),
-                p.Posicao.Devido, p.Posicao.Pago, p.Posicao.Divida, Texto(p.Posicao.Situacao)));
+                p.Socio.Cartao == EstadoCartao.Entregue ? "Entregue" : "Pendente",
+                p.Posicao.Devido, p.Posicao.Pago, p.Posicao.Divida, Textos.Situacao(p.Posicao.Situacao)));
 
         var divida = Socios.Where(s => s.Divida > 0).Sum(s => s.Divida);
         Resumo = $"{Socios.Count} sócios · dívida total {divida:C2}";
     }
 
-    [RelayCommand]
-    private Task NovoAsync() => AbrirFormularioAsync(new SocioFormViewModel());
-
-    [RelayCommand(CanExecute = nameof(TemSelecao))]
-    private Task EditarAsync() => AbrirFormularioAsync(new SocioFormViewModel(Selecionado!.Id));
-
-    private bool TemSelecao() => Selecionado is not null;
-
-    private async Task AbrirFormularioAsync(SocioFormViewModel form)
+    private async Task MostrarEAtualizarAsync(IFormularioDialogo form)
     {
-        var resultado = await DialogHost.Show(form, "Principal", (object _, DialogClosingEventArgs e) =>
-        {
-            // Ao carregar em Guardar valida e grava; se falhar, a janela fica aberta com a mensagem.
-            if (Equals(e.Parameter, true) && !form.TentarGuardar())
-                e.Cancel();
-        });
-
-        if (Equals(resultado, true)) Carregar();
+        if (await Dialogos.MostrarAsync(form)) Carregar();
     }
 
-    private static string Texto(SituacaoQuotas s) => s switch
+    [RelayCommand]
+    private Task NovoAsync() => MostrarEAtualizarAsync(new SocioFormViewModel());
+
+    [RelayCommand]
+    private void VerFicha(SocioLinha? linha)
     {
-        SituacaoQuotas.EmDia => "Em dia",
-        SituacaoQuotas.EmDivida => "Em dívida",
-        SituacaoQuotas.Credito => "Adiantado",
-        _ => "—"
-    };
+        if (linha is not null) _abrirFicha(linha.Id);
+    }
+
+    [RelayCommand]
+    private Task EditarAsync(SocioLinha? linha) =>
+        linha is null ? Task.CompletedTask : MostrarEAtualizarAsync(new SocioFormViewModel(linha.Id));
+
+    [RelayCommand]
+    private Task RegistarQuotaAsync(SocioLinha? linha) =>
+        linha is null ? Task.CompletedTask : MostrarEAtualizarAsync(new QuotaFormViewModel(linha.Id));
+
+    [RelayCommand]
+    private void AlternarCartao(SocioLinha? linha)
+    {
+        if (linha is null) return;
+        using (var db = App.AbrirDb())
+        {
+            var s = db.Socios.First(x => x.Id == linha.Id);
+            s.Cartao = s.Cartao == EstadoCartao.Entregue ? EstadoCartao.Pendente : EstadoCartao.Entregue;
+            db.SaveChanges();
+        }
+        Carregar();
+    }
 }
