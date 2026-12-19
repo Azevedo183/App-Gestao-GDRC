@@ -15,7 +15,7 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218222757_AnoQuota";
+    public override string LastMigrationId => "20261219232512_CartaoSocio";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -147,6 +147,12 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("AnoEntrada")
                     .HasColumnType("INTEGER");
+
+                b.Property<string>("Cartao")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT")
+                    .HasDefaultValue("Pendente");
 
                 b.Property<string>("Email")
                     .HasColumnType("TEXT");

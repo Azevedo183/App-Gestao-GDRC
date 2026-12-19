@@ -21,6 +21,7 @@ public class GdrcDbContext : DbContext
             e.HasIndex(x => x.Numero).IsUnique();
             e.Property(x => x.Nome).IsRequired().HasMaxLength(200);
             e.Property(x => x.Estado).HasConversion<string>();
+            e.Property(x => x.Cartao).HasConversion<string>().HasDefaultValue(EstadoCartao.Pendente);
         });
 
         b.Entity<QuotaAnual>(e =>

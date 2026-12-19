@@ -11,7 +11,7 @@ public class Socio
     public string Nome { get; set; } = "";
     public EstadoSocio Estado { get; set; } = EstadoSocio.Inativo;
     public int AnoEntrada { get; set; }
-
+    public EstadoCartao Cartao { get; set; } = EstadoCartao.Pendente;
     public string? Telemovel { get; set; }
     public string? Email { get; set; }
     public string? Morada { get; set; }
