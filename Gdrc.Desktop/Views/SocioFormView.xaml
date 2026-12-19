@@ -22,6 +22,8 @@
                      materialDesign:HintAssist.Hint="Ano de entrada" Text="{Binding AnoEntrada}" />
             <CheckBox Content="Sócio ativo" IsChecked="{Binding Ativo}"
                       Margin="32,0,0,0" VerticalAlignment="Bottom" />
+            <CheckBox Content="Cartão entregue" IsChecked="{Binding CartaoEntregue}"
+                      Margin="24,0,0,0" VerticalAlignment="Bottom" />
         </StackPanel>
 
         <TextBox Margin="0,12,0,0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"

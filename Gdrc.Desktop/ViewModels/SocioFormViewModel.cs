@@ -1,11 +1,10 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Gdrc.Core;
 using Microsoft.EntityFrameworkCore;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Gdrc.Desktop.ViewModels;
 
-public partial class SocioFormViewModel : ObservableObject
+public partial class SocioFormViewModel : ObservableObject, IFormularioDialogo
 {
     private readonly int? _id;
 
@@ -20,6 +19,7 @@ public partial class SocioFormViewModel : ObservableObject
     [ObservableProperty] private string _morada = "";
     [ObservableProperty] private string _observacoes = "";
     [ObservableProperty] private string _erro = "";
+    [ObservableProperty] private bool _cartaoEntregue;
 
     /// <summary>Novo sócio: sugere o número seguinte.</summary>
     public SocioFormViewModel()
@@ -45,6 +45,7 @@ public partial class SocioFormViewModel : ObservableObject
         Email = s.Email ?? "";
         Morada = s.Morada ?? "";
         Observacoes = s.Observacoes ?? "";
+        CartaoEntregue = s.Cartao == EstadoCartao.Entregue;
     }
 
     /// <summary>Valida e grava. Devolve false (e preenche Erro) se algo estiver mal.</summary>
@@ -82,6 +83,7 @@ public partial class SocioFormViewModel : ObservableObject
         socio.Nome = Nome.Trim();
         socio.Estado = Ativo ? EstadoSocio.Ativo : EstadoSocio.Inativo;
         socio.AnoEntrada = ano;
+        socio.Cartao = CartaoEntregue ? EstadoCartao.Entregue : EstadoCartao.Pendente;
         socio.Telemovel = Texto(Telemovel);
         socio.Email = Texto(Email);
         socio.Morada = Texto(Morada);
