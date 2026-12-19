@@ -4,7 +4,7 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="40,28">
-            <TextBlock Text="Tesouraria" Style="{StaticResource MaterialDesignHeadline4TextBlock}" />
+            <TextBlock Text="Receitas e transferências" Style="{StaticResource MaterialDesignHeadline4TextBlock}" />
 
             <UniformGrid Columns="2" Margin="-8,20,-8,0">
 
