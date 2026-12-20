@@ -68,6 +68,33 @@
                     </DataGrid>
                 </StackPanel>
             </materialDesign:Card>
+
+            <!-- Cópias de segurança -->
+            <materialDesign:Card Margin="0,24,0,24" Padding="24" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Cópias de segurança" Style="{StaticResource MaterialDesignHeadline6TextBlock}" />
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,16"
+                               Text="A app guarda uma cópia automática ao fechar (no máximo uma por dia) e outra antes de qualquer atualização. Escolhe uma pasta fora deste computador (Google Drive para computador, disco externo ou pen), para a cópia sobreviver a uma avaria do PC." />
+
+                    <TextBlock Text="Pasta das cópias" Opacity="0.6" FontSize="12" />
+                    <TextBlock Text="{Binding PastaCopias}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding UltimaCopia}" Opacity="0.7" Margin="0,4,0,0" />
+
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Content="Fazer cópia agora" Margin="0,0,8,8" Command="{Binding FazerCopiaCommand}" />
+                        <Button Content="Escolher pasta…" Margin="0,0,8,8" Command="{Binding EscolherPastaCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        <Button Content="Abrir pasta" Margin="0,0,8,8" Command="{Binding AbrirPastaCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        <Button Content="Restaurar…" Margin="0,0,8,8" Command="{Binding RestaurarCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}" Foreground="#C62828" />
+                    </WrapPanel>
+
+                    <TextBlock Text="{Binding ErroCopias}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding MensagemCopias}" Foreground="#2E7D32" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+            </materialDesign:Card>
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>

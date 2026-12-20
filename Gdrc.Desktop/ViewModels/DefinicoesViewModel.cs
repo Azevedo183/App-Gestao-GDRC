@@ -4,6 +4,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gdrc.Core;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using Gdrc.Desktop.Servicos;
+using Microsoft.Win32;
 
 namespace Gdrc.Desktop.ViewModels;
 
@@ -22,12 +27,95 @@ public partial class DefinicoesViewModel : ObservableObject
     [ObservableProperty] private string _novaContaNome = "";
     [ObservableProperty] private string _novaContaSaldo = "0";
     [ObservableProperty] private string _erroConta = "";
+
+    // Cópias de segurança
+    [ObservableProperty] private string _pastaCopias = "";
+    [ObservableProperty] private string _ultimaCopia = "";
+    [ObservableProperty] private string _mensagemCopias = "";
+    [ObservableProperty] private string _erroCopias = "";
     public ObservableCollection<ContaLinha> Contas { get; } = new();
 
     public DefinicoesViewModel()
     {
         CarregarQuotas();
         CarregarContas();
+        CarregarCopias();
+    }
+
+    private void CarregarCopias()
+    {
+        PastaCopias = Copias.PastaCopias;
+        var ultima = Copias.UltimaCopia();
+        UltimaCopia = ultima is null ? "Ainda não há cópias." : $"Última cópia: {ultima:dd/MM/yyyy HH:mm}";
+    }
+
+    [RelayCommand]
+    private void FazerCopia()
+    {
+        ErroCopias = "";
+        MensagemCopias = "";
+        try
+        {
+            var ficheiro = Copias.FazerCopia();
+            MensagemCopias = $"Cópia criada: {Path.GetFileName(ficheiro)}";
+        }
+        catch (Exception ex)
+        {
+            ErroCopias = "Não foi possível fazer a cópia: " + ex.Message;
+        }
+        CarregarCopias();
+    }
+
+    [RelayCommand]
+    private void EscolherPasta()
+    {
+        var dialogo = new OpenFolderDialog { Title = "Pasta para as cópias de segurança" };
+        if (dialogo.ShowDialog() != true) return;
+
+        Copias.Guardar(Copias.Ler() with { PastaCopias = dialogo.FolderName });
+        ErroCopias = "";
+        MensagemCopias = "Pasta atualizada. As próximas cópias vão para lá.";
+        CarregarCopias();
+    }
+
+    [RelayCommand]
+    private void AbrirPasta()
+    {
+        Directory.CreateDirectory(Copias.PastaCopias);
+        Process.Start(new ProcessStartInfo(Copias.PastaCopias) { UseShellExecute = true });
+    }
+
+    [RelayCommand]
+    private void Restaurar()
+    {
+        Directory.CreateDirectory(Copias.PastaCopias);
+        var dialogo = new OpenFileDialog
+        {
+            Title = "Escolhe a cópia a restaurar",
+            Filter = "Cópias de segurança (*.db)|*.db",
+            InitialDirectory = Copias.PastaCopias
+        };
+        if (dialogo.ShowDialog() != true) return;
+
+        var resposta = MessageBox.Show(
+            "Restaurar esta cópia vai SUBSTITUIR todos os dados atuais (sócios, pagamentos, despesas…) pelos da cópia.\n\n" +
+            "Antes de substituir, a app guarda uma cópia do que existe agora.\n\nContinuar?",
+            "Restaurar cópia", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (resposta != MessageBoxResult.Yes) return;
+
+        ErroCopias = "";
+        try
+        {
+            Copias.Restaurar(dialogo.FileName);
+            MensagemCopias = "Cópia restaurada. Os dados foram substituídos.";
+            CarregarQuotas();
+            CarregarContas();
+        }
+        catch (Exception ex)
+        {
+            ErroCopias = ex.Message;
+        }
+        CarregarCopias();
     }
 
     private void CarregarQuotas()
