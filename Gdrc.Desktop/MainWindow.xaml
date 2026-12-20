@@ -44,6 +44,9 @@
         <DataTemplate DataType="{x:Type vm:TesourariaCentralViewModel}">
             <views:TesourariaCentralView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RelatoriosViewModel}">
+            <views:RelatoriosView />
+        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:EmBreveViewModel}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">

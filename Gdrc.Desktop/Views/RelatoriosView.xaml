@@ -1,0 +1,102 @@
+﻿<UserControl x:Class="Gdrc.Desktop.Views.RelatoriosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="40,28">
+            <TextBlock Text="Relatórios" Style="{StaticResource MaterialDesignHeadline3TextBlock}" />
+            <TextBlock Text="Cada relatório pode ser guardado em PDF (para imprimir) ou em Excel."
+                       Opacity="0.7" />
+
+            <!-- Filtros -->
+            <materialDesign:Card Margin="0,24,0,0" Padding="24" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Filtros" Style="{StaticResource MaterialDesignHeadline6TextBlock}" />
+                    <TextBlock Text="Cada relatório usa só os filtros que lhe dizem respeito." Opacity="0.7" Margin="0,4,0,12" />
+                    <WrapPanel>
+                        <DatePicker Width="160" Margin="0,0,16,12"
+                                    Style="{StaticResource MaterialDesignFloatingHintDatePicker}"
+                                    materialDesign:HintAssist.Hint="De" SelectedDate="{Binding De}" />
+                        <DatePicker Width="160" Margin="0,0,16,12"
+                                    Style="{StaticResource MaterialDesignFloatingHintDatePicker}"
+                                    materialDesign:HintAssist.Hint="Até" SelectedDate="{Binding Ate}" />
+                        <ComboBox Width="200" Margin="0,0,16,12"
+                                  Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                                  materialDesign:HintAssist.Hint="Conta (mapa de caixa)"
+                                  ItemsSource="{Binding Contas}" DisplayMemberPath="Nome"
+                                  SelectedItem="{Binding ContaSelecionada}" />
+                        <ComboBox Width="170" Margin="0,0,16,12"
+                                  Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                                  materialDesign:HintAssist.Hint="Capa (despesas)"
+                                  ItemsSource="{Binding Capas}" SelectedItem="{Binding CapaEscolhida}" />
+                        <CheckBox Content="Só sócios ativos (lista de sócios)" IsChecked="{Binding ApenasAtivos}"
+                                  VerticalAlignment="Bottom" Margin="8,0,0,18" />
+                    </WrapPanel>
+                </StackPanel>
+            </materialDesign:Card>
+
+            <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,16,0,0" />
+            <TextBlock Text="{Binding Mensagem}" Foreground="#2E7D32" TextWrapping="Wrap" Margin="0,16,0,0" />
+
+            <!-- Relatórios -->
+            <UniformGrid Columns="2" Margin="-8,16,-8,0">
+
+                <materialDesign:Card Margin="8" Padding="20" UniformCornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Lista de sócios" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                        <TextBlock Text="Todos os sócios com cartão, contacto e situação das quotas."
+                                   Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,16" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="PDF" Command="{Binding GerarCommand}" CommandParameter="ListaSocios|pdf" />
+                            <Button Content="Excel" Margin="8,0,0,0" Command="{Binding GerarCommand}"
+                                    CommandParameter="ListaSocios|xlsx"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        </StackPanel>
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Margin="8" Padding="20" UniformCornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Sócios em dívida" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                        <TextBlock Text="Quem tem quotas por pagar, com contactos, para avisos e cobranças."
+                                   Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,16" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="PDF" Command="{Binding GerarCommand}" CommandParameter="SociosEmDivida|pdf" />
+                            <Button Content="Excel" Margin="8,0,0,0" Command="{Binding GerarCommand}"
+                                    CommandParameter="SociosEmDivida|xlsx"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        </StackPanel>
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Margin="8" Padding="20" UniformCornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Mapa de caixa" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                        <TextBlock Text="Movimentos de uma conta no período, com saldo anterior e saldo corrido."
+                                   Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,16" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="PDF" Command="{Binding GerarCommand}" CommandParameter="MapaCaixa|pdf" />
+                            <Button Content="Excel" Margin="8,0,0,0" Command="{Binding GerarCommand}"
+                                    CommandParameter="MapaCaixa|xlsx"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        </StackPanel>
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Margin="8" Padding="20" UniformCornerRadius="8">
+                    <StackPanel>
+                        <TextBlock Text="Despesas por capa de arquivo" Style="{StaticResource MaterialDesignSubtitle1TextBlock}" />
+                        <TextBlock Text="Faturas ordenadas por capa e número, para conferir o arquivo físico."
+                                   Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,16" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="PDF" Command="{Binding GerarCommand}" CommandParameter="DespesasPorCapa|pdf" />
+                            <Button Content="Excel" Margin="8,0,0,0" Command="{Binding GerarCommand}"
+                                    CommandParameter="DespesasPorCapa|xlsx"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        </StackPanel>
+                    </StackPanel>
+                </materialDesign:Card>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

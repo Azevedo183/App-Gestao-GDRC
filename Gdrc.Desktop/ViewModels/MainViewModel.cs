@@ -26,6 +26,7 @@ public partial class MainViewModel : ObservableObject
             // Secretaria
             "Socios" => new SociosViewModel(AbrirFicha),
             "Quotas" => new QuotasViewModel(),
+            "Relatorios" => new RelatoriosViewModel(),
 
             // Tesouraria
             "Bar" => new BarViewModel(),
