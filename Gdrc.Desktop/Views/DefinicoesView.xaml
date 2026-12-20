@@ -131,6 +131,29 @@
                 </StackPanel>
             </materialDesign:Card>
 
+            <!-- Atualizações da aplicação -->
+            <materialDesign:Card Margin="0,0,0,24" Padding="24" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Atualizações da aplicação" Style="{StaticResource MaterialDesignHeadline6TextBlock}" />
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,16"
+                               Text="A app procura sozinha novas versões quando arranca. Aqui podes procurar à mão. Os dados não são afetados e é guardada uma cópia de segurança antes de atualizar." />
+
+                    <TextBlock Text="Versão instalada" Opacity="0.6" FontSize="12" />
+                    <TextBlock Text="{Binding VersaoAtual}" FontWeight="SemiBold" />
+
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Content="Procurar atualizações" Margin="0,0,8,8"
+                                Command="{Binding ProcurarAtualizacaoCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        <Button Content="Instalar e reiniciar" Margin="0,0,8,8"
+                                Command="{Binding InstalarAtualizacaoCommand}" />
+                    </WrapPanel>
+
+                    <ProgressBar Value="{Binding ProgressoAtualizacao}" Maximum="100" Height="6" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding EstadoAtualizacao}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+            </materialDesign:Card>
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>

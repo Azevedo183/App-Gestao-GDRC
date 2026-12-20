@@ -41,6 +41,15 @@ public partial class DefinicoesViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ImportarCommand))]
     private string _pastaImportacao = "";
 
+    // Atualizações da aplicação
+    [ObservableProperty] private string _versaoAtual = "";
+    [ObservableProperty] private string _estadoAtualizacao = "";
+    [ObservableProperty] private int _progressoAtualizacao;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstalarAtualizacaoCommand))]
+    private AtualizacaoDisponivel? _atualizacaoPendente;
+
     [ObservableProperty] private string _resultadoImportacao = "";
     [ObservableProperty] private string _erroImportacao = "";
     public DefinicoesViewModel()
@@ -48,6 +57,7 @@ public partial class DefinicoesViewModel : ObservableObject
         CarregarQuotas();
         CarregarContas();
         CarregarCopias();
+        VersaoAtual = Atualizacoes.VersaoAtual();
     }
 
     private void CarregarCopias()
@@ -124,6 +134,48 @@ public partial class DefinicoesViewModel : ObservableObject
             ErroCopias = ex.Message;
         }
         CarregarCopias();
+    }
+
+    [RelayCommand]
+    private async Task ProcurarAtualizacaoAsync()
+    {
+        AtualizacaoPendente = null;
+        EstadoAtualizacao = "A procurar…";
+        try
+        {
+            var nova = await Atualizacoes.ProcurarAsync();
+            if (nova is null)
+            {
+                EstadoAtualizacao = Atualizacoes.Instalada
+                    ? "Já tens a versão mais recente."
+                    : "Esta é uma versão de desenvolvimento: as atualizações só funcionam na app instalada.";
+                return;
+            }
+            AtualizacaoPendente = nova;
+            EstadoAtualizacao = $"Há uma nova versão: {nova.Versao}.";
+        }
+        catch (Exception ex)
+        {
+            EstadoAtualizacao = "Não foi possível procurar atualizações (há ligação à internet?). " + ex.Message;
+        }
+    }
+
+    private bool TemAtualizacao() => AtualizacaoPendente is not null;
+
+    [RelayCommand(CanExecute = nameof(TemAtualizacao))]
+    private async Task InstalarAtualizacaoAsync()
+    {
+        if (AtualizacaoPendente is null) return;
+        try
+        {
+            EstadoAtualizacao = "A descarregar a atualização…";
+            await Atualizacoes.InstalarAsync(AtualizacaoPendente, p => ProgressoAtualizacao = p);
+            // Se tudo correr bem, a app reinicia e não chega a passar daqui.
+        }
+        catch (Exception ex)
+        {
+            EstadoAtualizacao = "A atualização falhou: " + ex.Message;
+        }
     }
 
     private void CarregarQuotas()

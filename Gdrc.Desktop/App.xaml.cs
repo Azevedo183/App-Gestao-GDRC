@@ -5,11 +5,41 @@ using System.Windows.Markup;
 using Gdrc.Data;
 using Microsoft.EntityFrameworkCore;
 using Gdrc.Desktop.Servicos;
+using Velopack;
 
 namespace Gdrc.Desktop;
 
 public partial class App : Application
 {
+    public App()
+    {
+        // Tem de ser a primeira coisa a correr: durante a instalação, a atualização ou a
+        // desinstalação o Velopack termina ou reinicia a app neste ponto.
+        VelopackApp.Build().Run();
+    }
+
+    private static async Task VerificarAtualizacaoAoArrancarAsync()
+    {
+        try
+        {
+            var nova = await Atualizacoes.ProcurarAsync();
+            if (nova is null) return;
+
+            var resposta = MessageBox.Show(
+                $"Há uma nova versão da aplicação ({nova.Versao}).\n\n" +
+                "Atualizar agora? A app reinicia e os dados ficam como estão " +
+                "(a app guarda antes uma cópia de segurança).",
+                "Atualização disponível", MessageBoxButton.YesNo, MessageBoxImage.Information);
+
+            if (resposta == MessageBoxResult.Yes)
+                await Atualizacoes.InstalarAsync(nova);
+        }
+        catch
+        {
+            // Sem internet ou GitHub indisponível: ignora em silêncio e a app arranca normalmente.
+        }
+    }
+
     // Os dados ficam fora da pasta de instalação: atualizar a app não mexe neles.
     public static string PastaDados { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GdrCepoes");
@@ -57,7 +87,7 @@ public partial class App : Application
         }
 
         base.OnStartup(e);   // abre a MainWindow
-
+        _ = VerificarAtualizacaoAoArrancarAsync();
 
     }
     protected override void OnExit(ExitEventArgs e)
