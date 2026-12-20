@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Markup;
 using Gdrc.Data;
 using Microsoft.EntityFrameworkCore;
+using Gdrc.Desktop.Servicos;
 
 namespace Gdrc.Desktop;
 
@@ -38,7 +39,13 @@ public partial class App : Application
 
         try
         {
+            var jaExistia = File.Exists(CaminhoDb);
             using var db = AbrirDb();
+
+            // Antes de atualizar a estrutura da base de dados, guarda uma cópia do que existe.
+            if (jaExistia && db.Database.GetPendingMigrations().Any())
+                Copias.FazerCopia("antes-de-atualizar");
+
             db.Database.Migrate();   // cria/atualiza a base de dados no arranque
         }
         catch (Exception ex)
@@ -50,5 +57,19 @@ public partial class App : Application
         }
 
         base.OnStartup(e);   // abre a MainWindow
+
+
+    }
+    protected override void OnExit(ExitEventArgs e)
+    {
+        // Uma cópia por dia, ao fechar a app. Nunca deve impedir o fecho.
+        try
+        {
+            if (!Copias.TemCopiaDeHoje()) Copias.FazerCopia();
+        }
+        catch
+        {
+        }
+        base.OnExit(e);
     }
 }
