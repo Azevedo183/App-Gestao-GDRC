@@ -95,6 +95,42 @@
                 </StackPanel>
             </materialDesign:Card>
 
+            <!-- Importação do Baserow -->
+            <materialDesign:Card Margin="0,0,0,24" Padding="24" UniformCornerRadius="8">
+                <StackPanel>
+                    <TextBlock Text="Importar dados do Baserow" Style="{StaticResource MaterialDesignHeadline6TextBlock}" />
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,16"
+                               Text="Traz o histórico completo: sócios, quotas, despesas, fecho de bar, receitas e transferências. Escolhe a pasta com os 7 ficheiros CSV exportados (sócios, quotas, despesas, caixas_do_bar, receitas, transferencias e contas; o das despesas tem de se chamar despesas.csv). Só funciona numa base de dados vazia." />
+
+                    <TextBlock Text="Pasta escolhida" Opacity="0.6" FontSize="12" />
+                    <TextBlock Text="{Binding PastaImportacao}" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Content="Escolher pasta…" Margin="0,0,8,8" Command="{Binding EscolherPastaImportacaoCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        <Button Content="Importar" Margin="0,0,8,8" Command="{Binding ImportarCommand}" />
+                        <Button Content="Apagar todos os dados…" Margin="24,0,8,8" Command="{Binding ApagarTudoCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}" Foreground="#C62828" />
+                    </WrapPanel>
+
+                    <TextBlock Text="{Binding ErroImportacao}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+                    <TextBox Text="{Binding ResultadoImportacao, Mode=OneWay}" IsReadOnly="True"
+                             AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas"
+                             MaxHeight="380" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                </StackPanel>
+            </materialDesign:Card>
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>

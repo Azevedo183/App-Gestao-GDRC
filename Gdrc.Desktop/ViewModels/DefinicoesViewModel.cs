@@ -9,6 +9,7 @@ using System.IO;
 using System.Windows;
 using Gdrc.Desktop.Servicos;
 using Microsoft.Win32;
+using Gdrc.Data;
 
 namespace Gdrc.Desktop.ViewModels;
 
@@ -35,6 +36,13 @@ public partial class DefinicoesViewModel : ObservableObject
     [ObservableProperty] private string _erroCopias = "";
     public ObservableCollection<ContaLinha> Contas { get; } = new();
 
+    // Importação do Baserow
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ImportarCommand))]
+    private string _pastaImportacao = "";
+
+    [ObservableProperty] private string _resultadoImportacao = "";
+    [ObservableProperty] private string _erroImportacao = "";
     public DefinicoesViewModel()
     {
         CarregarQuotas();
@@ -192,5 +200,78 @@ public partial class DefinicoesViewModel : ObservableObject
         NovaContaNome = "";
         NovaContaSaldo = "0";
         CarregarContas();
+    }
+
+    private static string Detalhe(Exception ex) =>
+    ex.InnerException is null ? ex.Message : $"{ex.Message} {ex.InnerException.Message}";
+
+    [RelayCommand]
+    private void EscolherPastaImportacao()
+    {
+        var dialogo = new OpenFolderDialog { Title = "Pasta com os CSV exportados do Baserow" };
+        if (dialogo.ShowDialog() != true) return;
+
+        PastaImportacao = dialogo.FolderName;
+        ErroImportacao = "";
+    }
+
+    private bool PodeImportar() => PastaImportacao != "";
+
+    [RelayCommand(CanExecute = nameof(PodeImportar))]
+    private void Importar()
+    {
+        ErroImportacao = "";
+        ResultadoImportacao = "";
+        try
+        {
+            using var db = App.AbrirDb();
+            if (ImportadorBaserow.BaseTemDados(db))
+            {
+                ErroImportacao = "A base de dados já tem dados (por exemplo os de teste). " +
+                                 "Para importar tens de começar com uma base vazia: usa \"Apagar todos os dados\" " +
+                                 "(a app faz antes uma cópia de segurança).";
+                return;
+            }
+
+            var relatorio = ImportadorBaserow.Importar(db, PastaImportacao);
+            ResultadoImportacao = relatorio.ComoTexto();
+            CarregarQuotas();
+            CarregarContas();
+        }
+        catch (Exception ex)
+        {
+            ErroImportacao = "A importação falhou e nada foi gravado. " + Detalhe(ex);
+        }
+    }
+
+    [RelayCommand]
+    private void ApagarTudo()
+    {
+        var primeira = MessageBox.Show(
+            "Vais APAGAR todos os dados da aplicação: sócios, pagamentos, despesas, fechos de bar, contas…\n\n" +
+            "Antes de apagar, a app guarda uma cópia de segurança.\n\nContinuar?",
+            "Apagar todos os dados", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (primeira != MessageBoxResult.Yes) return;
+
+        var segunda = MessageBox.Show("Última confirmação: apagar tudo?",
+            "Apagar todos os dados", MessageBoxButton.YesNo, MessageBoxImage.Stop);
+        if (segunda != MessageBoxResult.Yes) return;
+
+        ErroImportacao = "";
+        try
+        {
+            var copia = Copias.FazerCopia("antes-de-apagar");
+            using (var db = App.AbrirDb())
+                ImportadorBaserow.ApagarTudo(db);
+
+            ResultadoImportacao = $"Todos os dados foram apagados. Cópia de segurança: {Path.GetFileName(copia)}. " +
+                                  "Já podes importar.";
+            CarregarQuotas();
+            CarregarContas();
+        }
+        catch (Exception ex)
+        {
+            ErroImportacao = "Não foi possível apagar: " + Detalhe(ex);
+        }
     }
 }
