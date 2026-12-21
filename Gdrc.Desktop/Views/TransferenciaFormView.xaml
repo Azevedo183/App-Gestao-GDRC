@@ -1,0 +1,87 @@
+﻿<UserControl x:Class="Gdrc.Desktop.Views.TransferenciaFormView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             xmlns:v="clr-namespace:Gdrc.Desktop.Views">
+    <v:ModalShell Titulo="Transferência entre contas"
+                  Subtitulo="Move dinheiro de uma conta do clube para outra."
+                  Cor="#1976D2" Largura="640">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Conta de origem *"
+                          ItemsSource="{Binding Contas}" DisplayMemberPath="Rotulo"
+                          SelectedItem="{Binding Origem}" />
+                <Border Grid.Column="1" Width="44" Height="40" Margin="10,0" CornerRadius="8"
+                        Background="#E3F2FD" VerticalAlignment="Center">
+                    <materialDesign:PackIcon Kind="SwapHorizontal" Width="22" Height="22" Foreground="#1565C0"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <ComboBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Conta de destino *"
+                          ItemsSource="{Binding Contas}" DisplayMemberPath="Rotulo"
+                          SelectedItem="{Binding Destino}" />
+            </Grid>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <DatePicker Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                            materialDesign:HintAssist.Hint="Data *" SelectedDate="{Binding Data}" />
+                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Montante (€) *" FontWeight="Bold"
+                         Text="{Binding Valor}" />
+            </Grid>
+
+            <Border Margin="0,14,0,0" Padding="14,12" CornerRadius="8" Background="#F1F5F9"
+                    BorderBrush="#E2E8F0" BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Resumo}" Foreground="#334155" FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="Saldo total inalterado" Foreground="#1976D2"
+                               FontWeight="Bold" Margin="12,0,0,0" />
+                </Grid>
+            </Border>
+
+            <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     materialDesign:HintAssist.Hint="Motivo / descrição (ex.: depósito do bar)"
+                     Text="{Binding Descricao}" />
+
+            <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,12,0,0" />
+        </StackPanel>
+
+        <v:ModalShell.Rodape>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Cancelar" Style="{StaticResource GdrBtnText}"
+                        Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>False</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+                <Button Margin="10,0,0,0" IsDefault="True" Style="{StaticResource GdrBtn}"
+                        Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>True</sys:Boolean>
+                    </Button.CommandParameter>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="SwapHorizontal" VerticalAlignment="Center" />
+                        <TextBlock Text="Efetuar transferência" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </v:ModalShell.Rodape>
+    </v:ModalShell>
+</UserControl>

@@ -175,13 +175,13 @@
                                     Command="{Binding RegistarQuotaCommand}"
                                     Background="#0077D6" BorderBrush="#0077D6" />
                             <Button Grid.Column="2" Height="50" FontSize="15" Content="Efetuar Fecho de Bar"
-                                    Command="{Binding IrParaCommand}" CommandParameter="Bar"
+                                    Command="{Binding FecharBarCommand}"
                                     Background="#FF9F00" BorderBrush="#FF9F00" Foreground="#1B1B1B" />
                             <Button Grid.Column="4" Height="50" FontSize="15" Content="Lista de Sócios"
                                     Command="{Binding IrParaCommand}" CommandParameter="Socios"
                                     Style="{StaticResource MaterialDesignOutlinedButton}" Foreground="#111B33" />
                             <Button Grid.Column="6" Height="50" FontSize="15" Content="Registar Despesa"
-                                    Command="{Binding IrParaCommand}" CommandParameter="Despesas"
+                                    Command="{Binding RegistarDespesaCommand}"
                                     Style="{StaticResource MaterialDesignOutlinedButton}" Foreground="#111B33" />
                         </Grid>
                     </Grid>

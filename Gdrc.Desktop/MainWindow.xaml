@@ -73,6 +73,20 @@
         <DataTemplate DataType="{x:Type vm:RelatoriosViewModel}">
             <views:RelatoriosView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReceitaFormViewModel}">
+            <views:ReceitaFormView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TransferenciaFormViewModel}">
+            <views:TransferenciaFormView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DespesaFormViewModel}">
+            <views:DespesaFormView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FechoBarFormViewModel}">
+            <views:FechoBarFormView />
+        </DataTemplate>
+
+
         <DataTemplate DataType="{x:Type vm:EmBreveViewModel}">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Titulo}" HorizontalAlignment="Center"

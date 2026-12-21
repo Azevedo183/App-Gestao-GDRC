@@ -187,4 +187,16 @@ public partial class InicioViewModel : ObservableObject
     {
         if (await Dialogos.MostrarAsync(new QuotaFormViewModel())) Atualizar();
     }
+
+    [RelayCommand]
+    private async Task FecharBarAsync()
+    {
+        if (await Dialogos.MostrarAsync(new FechoBarFormViewModel())) Atualizar();
+    }
+
+    [RelayCommand]
+    private async Task RegistarDespesaAsync()
+    {
+        if (await Dialogos.MostrarAsync(new DespesaFormViewModel())) Atualizar();
+    }
 }

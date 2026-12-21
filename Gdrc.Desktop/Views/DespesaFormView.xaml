@@ -1,0 +1,82 @@
+﻿<UserControl x:Class="Gdrc.Desktop.Views.DespesaFormView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             xmlns:v="clr-namespace:Gdrc.Desktop.Views">
+    <v:ModalShell Titulo="Registar despesa"
+                  Subtitulo="Faturas, compras a fornecedores e pagamentos."
+                  Cor="#F59E0B" Largura="680">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <DatePicker Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                            materialDesign:HintAssist.Hint="Data *" SelectedDate="{Binding Data}" />
+                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Valor (€) *" FontWeight="Bold" Text="{Binding Valor}" />
+                <ComboBox Grid.Column="4" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Conta de saída *"
+                          ItemsSource="{Binding Contas}" DisplayMemberPath="Nome"
+                          SelectedItem="{Binding ContaSelecionada}" />
+            </Grid>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="110" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Capa de arquivo"
+                          ItemsSource="{Binding Capas}" SelectedItem="{Binding Capa}" />
+                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Nº na capa" Text="{Binding Numero}" />
+                <ComboBox Grid.Column="4" IsEditable="True"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Fornecedor (escolhe ou escreve um novo)"
+                          ItemsSource="{Binding Fornecedores}"
+                          Text="{Binding FornecedorNome, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+            <TextBlock Margin="2,4,0,0" FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap"
+                       Text="A capa é onde a fatura fica arquivada (Grupo e Bar têm numerações separadas). O número sugerido é o seguinte da capa." />
+
+            <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     materialDesign:HintAssist.Hint="Descrição *" Text="{Binding Descricao}" />
+            <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     materialDesign:HintAssist.Hint="Observações (opcional)" AcceptsReturn="True"
+                     TextWrapping="Wrap" MinLines="2" VerticalContentAlignment="Top"
+                     Text="{Binding Observacoes}" />
+
+            <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,12,0,0" />
+        </StackPanel>
+
+        <v:ModalShell.Rodape>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Cancelar" Style="{StaticResource GdrBtnText}"
+                        Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>False</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+                <Button Margin="10,0,0,0" IsDefault="True" Style="{StaticResource GdrBtnWarning}"
+                        Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>True</sys:Boolean>
+                    </Button.CommandParameter>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Check" VerticalAlignment="Center" />
+                        <TextBlock Text="Registar despesa" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </v:ModalShell.Rodape>
+    </v:ModalShell>
+</UserControl>
