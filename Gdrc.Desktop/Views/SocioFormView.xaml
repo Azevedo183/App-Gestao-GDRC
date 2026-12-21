@@ -2,55 +2,75 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-             xmlns:sys="clr-namespace:System;assembly=System.Runtime">
-    <StackPanel Width="500" Margin="28">
-        <TextBlock Text="{Binding Titulo}" Style="{StaticResource MaterialDesignHeadline5TextBlock}" />
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             xmlns:v="clr-namespace:Gdrc.Desktop.Views">
+    <v:ModalShell Titulo="{Binding Titulo}" Subtitulo="Dados do sócio na base de dados da Secretaria."
+                  Cor="#1976D2" Largura="680">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="150" />
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Nº sócio *" Text="{Binding Numero}" />
+                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Nome completo *" Text="{Binding Nome}" />
+                <TextBox Grid.Column="4" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Ano de entrada" Text="{Binding AnoEntrada}" />
+            </Grid>
 
-        <Grid Margin="0,16,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="110" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                     materialDesign:HintAssist.Hint="Nº sócio" Text="{Binding Numero}" />
-            <TextBox Grid.Column="1" Margin="16,0,0,0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                     materialDesign:HintAssist.Hint="Nome completo" Text="{Binding Nome}" />
-        </Grid>
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Telemóvel / contacto" Text="{Binding Telemovel}" />
+                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Email" Text="{Binding Email}" />
+            </Grid>
 
-        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-            <TextBox Width="150" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                     materialDesign:HintAssist.Hint="Ano de entrada" Text="{Binding AnoEntrada}" />
-            <CheckBox Content="Sócio ativo" IsChecked="{Binding Ativo}"
-                      Margin="32,0,0,0" VerticalAlignment="Bottom" />
-            <CheckBox Content="Cartão entregue" IsChecked="{Binding CartaoEntregue}"
-                      Margin="24,0,0,0" VerticalAlignment="Bottom" />
+            <Border Margin="0,14,0,0" Padding="14,12" CornerRadius="8" Background="#F8FAFC"
+                    BorderBrush="#E2E8F0" BorderThickness="1">
+                <WrapPanel>
+                    <CheckBox Content="Sócio ativo" IsChecked="{Binding Ativo}" Margin="0,0,28,0" />
+                    <CheckBox Content="Cartão físico entregue" IsChecked="{Binding CartaoEntregue}" />
+                </WrapPanel>
+            </Border>
+
+            <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     materialDesign:HintAssist.Hint="Morada" Text="{Binding Morada}" />
+            <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     materialDesign:HintAssist.Hint="Observações" AcceptsReturn="True" TextWrapping="Wrap"
+                     MinLines="3" VerticalContentAlignment="Top" Text="{Binding Observacoes}" />
+
+            <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,12,0,0" />
         </StackPanel>
 
-        <TextBox Margin="0,12,0,0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                 materialDesign:HintAssist.Hint="Telemóvel" Text="{Binding Telemovel}" />
-        <TextBox Margin="0,12,0,0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                 materialDesign:HintAssist.Hint="Email" Text="{Binding Email}" />
-        <TextBox Margin="0,12,0,0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                 materialDesign:HintAssist.Hint="Morada" Text="{Binding Morada}" />
-        <TextBox Margin="0,12,0,0" Style="{StaticResource MaterialDesignFloatingHintTextBox}"
-                 materialDesign:HintAssist.Hint="Observações" AcceptsReturn="True" TextWrapping="Wrap"
-                 MinLines="2" Text="{Binding Observacoes}" />
-
-        <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,12,0,0" />
-
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="Cancelar" Style="{StaticResource MaterialDesignFlatButton}"
-                    Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
-                <Button.CommandParameter>
-                    <sys:Boolean>False</sys:Boolean>
-                </Button.CommandParameter>
-            </Button>
-            <Button Content="Guardar" Margin="8,0,0,0" IsDefault="True"
-                    Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
-                <Button.CommandParameter>
-                    <sys:Boolean>True</sys:Boolean>
-                </Button.CommandParameter>
-            </Button>
-        </StackPanel>
-    </StackPanel>
+        <v:ModalShell.Rodape>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Cancelar" Style="{StaticResource GdrBtnText}"
+                        Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>False</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+                <Button Margin="10,0,0,0" IsDefault="True" Style="{StaticResource GdrBtn}"
+                        Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>True</sys:Boolean>
+                    </Button.CommandParameter>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Check" VerticalAlignment="Center" />
+                        <TextBlock Text="Guardar sócio" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </v:ModalShell.Rodape>
+    </v:ModalShell>
 </UserControl>

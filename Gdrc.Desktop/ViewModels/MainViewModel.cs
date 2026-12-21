@@ -51,11 +51,10 @@ public partial class MainViewModel : ObservableObject
             "Inicio" => new InicioViewModel(Navegar),
 
             // Páginas centrais
-            "Secretaria" => new SecretariaCentralViewModel(Navegar, AbrirFicha),
+            "Secretaria" or "Socios" => new SociosViewModel(AbrirFicha, Navegar),
             "Tesouraria" => new TesourariaCentralViewModel(Navegar),
 
             // Secretaria
-            "Socios" => new SociosViewModel(AbrirFicha),
             "Quotas" => new QuotasViewModel(),
 
             // Tesouraria
@@ -72,7 +71,7 @@ public partial class MainViewModel : ObservableObject
 
     public void AbrirFicha(int socioId)
     {
-        PaginaAtual = new FichaSocioViewModel(socioId, () => Navegar("Socios"));
+        PaginaAtual = new FichaSocioViewModel(socioId, () => Navegar("Secretaria"));
         MarcarMenu("Secretaria");
     }
 

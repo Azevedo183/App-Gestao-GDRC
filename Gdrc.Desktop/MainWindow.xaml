@@ -83,7 +83,7 @@
         </DataTemplate>
     </Window.Resources>
 
-    <materialDesign:DialogHost Identifier="Principal" DialogTheme="Inherit">
+    <materialDesign:DialogHost Identifier="Principal" DialogTheme="Inherit" DialogMargin="0">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="250" />

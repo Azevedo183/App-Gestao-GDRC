@@ -172,7 +172,7 @@
                             </Grid.ColumnDefinitions>
 
                             <Button Grid.Column="0" Height="50" FontSize="15" Content="Registar Quotas"
-                                    Command="{Binding IrParaCommand}" CommandParameter="Quotas"
+                                    Command="{Binding RegistarQuotaCommand}"
                                     Background="#0077D6" BorderBrush="#0077D6" />
                             <Button Grid.Column="2" Height="50" FontSize="15" Content="Efetuar Fecho de Bar"
                                     Command="{Binding IrParaCommand}" CommandParameter="Bar"

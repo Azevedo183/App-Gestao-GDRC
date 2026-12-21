@@ -1,51 +1,85 @@
 ﻿using System.Collections.ObjectModel;
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gdrc.Core;
 using Gdrc.Data;
+using Gdrc.Desktop.Relatorios;
+using Microsoft.Win32;
 
 namespace Gdrc.Desktop.ViewModels;
 
 public record SocioLinha(int Id, int Numero, string Nome, string Estado, string Cartao,
-    decimal Devido, decimal Pago, decimal Divida, string Situacao);
+    decimal Devido, decimal Pago, decimal Divida, string Situacao,
+    string EstadoPill = "neutral", string CartaoPill = "neutral", string SituacaoPill = "neutral");
 
 public partial class SociosViewModel : ObservableObject
 {
     private readonly Action<int> _abrirFicha;
+    private readonly Action<string> _navegar;
     private List<SocioPosicao> _todos = new();
 
-    [ObservableProperty] private bool _apenasAtivos = true;
-    [ObservableProperty] private bool _semCartao;
+    // Filtros
     [ObservableProperty] private string _pesquisa = "";
-    [ObservableProperty] private string _resumo = "";
+    [ObservableProperty] private bool _apenasAtivos = true;
+    [ObservableProperty] private bool _comDivida;
+    [ObservableProperty] private bool _semCartao;
+
+    // Indicadores
+    [ObservableProperty] private int _sociosAtivos;
+    [ObservableProperty] private string _textoAtivos = "";
+    [ObservableProperty] private int _quotasEmAtraso;
+    [ObservableProperty] private string _textoAtraso = "";
+    [ObservableProperty] private int _cartoesPorEntregar;
+
+    // Estado do ecrã
+    [ObservableProperty] private string _contagem = "";
+    [ObservableProperty] private string _mensagem = "";
+    [ObservableProperty] private bool _semResultados;
     [ObservableProperty] private SocioLinha? _selecionado;
 
     public ObservableCollection<SocioLinha> Socios { get; } = new();
 
-    public SociosViewModel(Action<int> abrirFicha)
+    public SociosViewModel(Action<int> abrirFicha, Action<string> navegar)
     {
         _abrirFicha = abrirFicha;
+        _navegar = navegar;
         Carregar();
     }
 
-    partial void OnApenasAtivosChanged(bool value) => Filtrar();
-    partial void OnSemCartaoChanged(bool value) => Filtrar();
     partial void OnPesquisaChanged(string value) => Filtrar();
+    partial void OnApenasAtivosChanged(bool value) => Filtrar();
+    partial void OnComDividaChanged(bool value) => Filtrar();
+    partial void OnSemCartaoChanged(bool value) => Filtrar();
 
     private void Carregar()
     {
+        Mensagem = "";
         try
         {
             using var db = App.AbrirDb();
             _todos = ConsultasSocios.Posicoes(db, DateTime.Today.Year);
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException ex)   // quotas ainda não definidas
         {
             _todos = new();
             Socios.Clear();
-            Resumo = ex.Message + " Define-o em Configurações.";
+            Contagem = "";
+            SemResultados = false;
+            Mensagem = ex.Message + " Define-o em Configurações.";
             return;
         }
+
+        var ativos = _todos.Where(p => p.Socio.Estado == EstadoSocio.Ativo).ToList();
+        SociosAtivos = ativos.Count;
+        TextoAtivos = $"de {_todos.Count} registados • {_todos.Count - ativos.Count} inativos";
+
+        var devedores = _todos.Where(p => p.Posicao.Situacao == SituacaoQuotas.EmDivida).ToList();
+        QuotasEmAtraso = devedores.Count;
+        TextoAtraso = $"Total em dívida: {devedores.Sum(p => p.Posicao.Divida):C2}";
+
+        CartoesPorEntregar = ativos.Count(p => p.Socio.Cartao == EstadoCartao.Pendente);
+
         Filtrar();
     }
 
@@ -56,41 +90,67 @@ public partial class SociosViewModel : ObservableObject
 
         var linhas = _todos
             .Where(p => !ApenasAtivos || p.Socio.Estado == EstadoSocio.Ativo)
+            .Where(p => !ComDivida || p.Posicao.Situacao == SituacaoQuotas.EmDivida)
             .Where(p => !SemCartao || p.Socio.Cartao == EstadoCartao.Pendente)
             .Where(p => termo == "" ||
                         Textos.Normalizar(p.Socio.Nome).Contains(termo) ||
-                        p.Socio.Numero.ToString() == termo);
+                        p.Socio.Numero.ToString() == termo)
+            .ToList();
 
-        foreach (var p in linhas)
-            Socios.Add(new SocioLinha(p.Socio.Id, p.Socio.Numero, p.Socio.Nome, p.Socio.Estado.ToString(),
-                p.Socio.Cartao == EstadoCartao.Entregue ? "Entregue" : "Pendente",
-                p.Posicao.Devido, p.Posicao.Pago, p.Posicao.Divida, Textos.Situacao(p.Posicao.Situacao)));
+        foreach (var p in linhas) Socios.Add(ParaLinha(p));
 
-        var divida = Socios.Where(s => s.Divida > 0).Sum(s => s.Divida);
-        Resumo = $"{Socios.Count} sócios · dívida total {divida:C2}";
+        SemResultados = linhas.Count == 0 && _todos.Count > 0;
+        Contagem = $"A mostrar {linhas.Count} de {_todos.Count} sócios";
     }
+
+    private static SocioLinha ParaLinha(SocioPosicao p) => new(
+        p.Socio.Id, p.Socio.Numero, p.Socio.Nome,
+        p.Socio.Estado == EstadoSocio.Ativo ? "Ativo" : "Inativo",
+        p.Socio.Cartao == EstadoCartao.Entregue ? "Entregue" : "Pendente",
+        p.Posicao.Devido, p.Posicao.Pago, p.Posicao.Divida, Textos.Situacao(p.Posicao.Situacao),
+        p.Socio.Estado == EstadoSocio.Ativo ? "active" : "neutral",
+        p.Socio.Cartao == EstadoCartao.Entregue ? "ok" : "pending",
+        p.Posicao.Situacao switch
+        {
+            SituacaoQuotas.EmDivida => "debt",
+            SituacaoQuotas.Credito => "active",
+            SituacaoQuotas.EmDia => "ok",
+            _ => "neutral"
+        });
 
     private async Task MostrarEAtualizarAsync(IFormularioDialogo form)
     {
         if (await Dialogos.MostrarAsync(form)) Carregar();
     }
 
+    // ---------- comandos ----------
+
+    [RelayCommand]
+    private void LimparFiltros()
+    {
+        Pesquisa = "";
+        ApenasAtivos = false;
+        ComDivida = false;
+        SemCartao = false;
+    }
+
     [RelayCommand]
     private Task NovoAsync() => MostrarEAtualizarAsync(new SocioFormViewModel());
 
+    /// <summary>Com um sócio na linha abre já escolhido; sem parâmetro abre com a pesquisa.</summary>
     [RelayCommand]
-    private void VerFicha(SocioLinha? linha)
-    {
-        if (linha is not null) _abrirFicha(linha.Id);
-    }
+    private Task RegistarQuotaAsync(SocioLinha? linha) =>
+        MostrarEAtualizarAsync(new QuotaFormViewModel(linha?.Id));
 
     [RelayCommand]
     private Task EditarAsync(SocioLinha? linha) =>
         linha is null ? Task.CompletedTask : MostrarEAtualizarAsync(new SocioFormViewModel(linha.Id));
 
     [RelayCommand]
-    private Task RegistarQuotaAsync(SocioLinha? linha) =>
-        linha is null ? Task.CompletedTask : MostrarEAtualizarAsync(new QuotaFormViewModel(linha.Id));
+    private void VerFicha(SocioLinha? linha)
+    {
+        if (linha is not null) _abrirFicha(linha.Id);
+    }
 
     [RelayCommand]
     private void AlternarCartao(SocioLinha? linha)
@@ -103,5 +163,33 @@ public partial class SociosViewModel : ObservableObject
             db.SaveChanges();
         }
         Carregar();
+    }
+
+    [RelayCommand]
+    private void AbrirRelatorios() => _navegar("Relatorios");
+
+    [RelayCommand]
+    private void ExportarExcel()
+    {
+        try
+        {
+            using var db = App.AbrirDb();
+            var relatorio = Construtores.ListaSocios(db, ApenasAtivos);
+
+            var dialogo = new SaveFileDialog
+            {
+                FileName = $"{Formato.NomeFicheiro(relatorio.Titulo)} {DateTime.Today:yyyy-MM-dd}",
+                DefaultExt = ".xlsx",
+                Filter = "Excel (*.xlsx)|*.xlsx"
+            };
+            if (dialogo.ShowDialog() != true) return;
+
+            ExportadorExcel.Gerar(relatorio, dialogo.FileName);
+            Process.Start(new ProcessStartInfo(dialogo.FileName) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Mensagem = "Não foi possível exportar: " + ex.Message;
+        }
     }
 }

@@ -202,5 +202,13 @@ public partial class InicioViewModel : ObservableObject
         if (alertas.Count == 0)
             alertas.Add(new AlertaLinha("Tudo em ordem", "", "", PackIconKind.CheckCircleOutline, "#4CAF50"));
         foreach (var a in alertas) Alertas.Add(a);
+
+
+    }
+
+    [RelayCommand]
+    private async Task RegistarQuotaAsync()
+    {
+        if (await Dialogos.MostrarAsync(new QuotaFormViewModel())) Atualizar();
     }
 }
