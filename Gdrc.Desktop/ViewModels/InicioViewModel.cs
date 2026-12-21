@@ -11,8 +11,6 @@ namespace Gdrc.Desktop.ViewModels;
 public record MovimentoRecente(string Tipo, string Descricao, DateOnly Data, string Etiqueta,
     bool EtiquetaVerde, decimal Valor, bool Negativo);
 
-public record BarraMes(string Mes, double AlturaEntradas, double AlturaSaidas,
-    string TextoEntradas, string TextoSaidas);
 
 public record AlertaLinha(string Destaque, string Resto, string Destino,
     PackIconKind Icone = PackIconKind.AlertCircleOutline, string Cor = "#C62828");
@@ -170,32 +168,10 @@ public partial class InicioViewModel : ObservableObject
             Recentes.Add(r.Linha);
         SemMovimentos = Recentes.Count == 0;
 
-        // ----- Resumo financeiro: últimos 6 meses (as transferências ficam de fora) -----
-        var meses = Enumerable.Range(0, 6)
-            .Select(i => new DateTime(hoje.Year, hoje.Month, 1).AddMonths(i - 5))
-            .ToList();
-
-        var dados = meses.Select(mes => (
-            Mes: mes,
-            Entradas: movimentos
-                .Where(m => m.Data.Year == mes.Year && m.Data.Month == mes.Month &&
-                            (m.Tipo == TipoMovimento.Quota || m.Tipo == TipoMovimento.Bar || m.Tipo == TipoMovimento.Receita))
-                .Sum(m => m.Valor),
-            Saidas: movimentos
-                .Where(m => m.Data.Year == mes.Year && m.Data.Month == mes.Month && m.Tipo == TipoMovimento.Despesa)
-                .Sum(m => -m.Valor))).ToList();
-
-        var maximo = Math.Max(1m, dados.Max(d => Math.Max(d.Entradas, d.Saidas)));
-        const double alturaMaxima = 150;
-
+        // ----- Resumo financeiro: últimos 6 meses -----
         Meses.Clear();
-        foreach (var d in dados)
-            Meses.Add(new BarraMes(
-                d.Mes.ToString("MMM"),
-                d.Entradas > 0 ? Math.Max(3, (double)(d.Entradas / maximo) * alturaMaxima) : 0,
-                d.Saidas > 0 ? Math.Max(3, (double)(d.Saidas / maximo) * alturaMaxima) : 0,
-                $"{d.Mes:MMMM yyyy}: entradas {d.Entradas:C2}",
-                $"{d.Mes:MMMM yyyy}: saídas {d.Saidas:C2}"));
+        foreach (var barra in GraficoMensal.Construir(movimentos, hoje))
+            Meses.Add(barra);
 
         // ----- Alertas -----
         Alertas.Clear();

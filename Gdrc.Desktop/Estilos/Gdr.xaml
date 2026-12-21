@@ -192,4 +192,78 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{StaticResource GdrBorder}" />
     </Style>
+
+    <!-- ========== Gráfico mensal (Início e Tesouraria) ========== -->
+    <Style x:Key="GdrTooltip" TargetType="ToolTip">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="#0F172A" CornerRadius="8" Padding="12,8" Margin="6">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.3" />
+                        </Border.Effect>
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GdrGraficoMensal" TargetType="ItemsControl">
+        <Setter Property="MinHeight" Value="190" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <Border Margin="3,0" CornerRadius="6"
+                            ToolTipService.InitialShowDelay="0" ToolTipService.ShowDuration="30000"
+                            ToolTipService.Placement="Top">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#0D1976D2" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Border.ToolTip>
+                            <ToolTip Style="{StaticResource GdrTooltip}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Titulo}" FontWeight="Bold" Foreground="#E2E8F0"
+                                               Margin="0,0,0,2" />
+                                    <TextBlock Text="{Binding TextoReceitas}" Foreground="#6EE7B7" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding TextoDespesas}" Foreground="#FCA5A5" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding TextoSaldo}" Foreground="White" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </ToolTip>
+                        </Border.ToolTip>
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center"
+                                        VerticalAlignment="Bottom">
+                                <Border Width="16" Height="{Binding AlturaReceitas}" Background="#10B981"
+                                        CornerRadius="4,4,0,0" VerticalAlignment="Bottom" />
+                                <Border Width="16" Height="{Binding AlturaDespesas}" Background="#EF4444"
+                                        CornerRadius="4,4,0,0" Margin="4,0,0,0" VerticalAlignment="Bottom" />
+                            </StackPanel>
+                            <TextBlock Grid.Row="1" Text="{Binding Mes}" HorizontalAlignment="Center"
+                                       Margin="0,6,0,4" FontSize="12" Foreground="#64748B" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>
