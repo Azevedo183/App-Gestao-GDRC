@@ -21,7 +21,7 @@ public partial class SociosViewModel : ObservableObject
 
     // Filtros
     [ObservableProperty] private string _pesquisa = "";
-    [ObservableProperty] private bool _apenasAtivos = true;
+    [ObservableProperty] private bool _apenasAtivos;
     [ObservableProperty] private bool _comDivida;
     [ObservableProperty] private bool _semCartao;
 
