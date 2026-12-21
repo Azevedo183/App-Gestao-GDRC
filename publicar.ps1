@@ -1,4 +1,4 @@
-# Uso:  .\publicar.ps1 1.0.1
+﻿# Uso:  .\publicar.ps1 1.0.1
 param([Parameter(Mandatory)][string]$Versao)
 $ErrorActionPreference = "Stop"
 
