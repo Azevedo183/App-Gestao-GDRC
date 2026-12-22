@@ -5,6 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="icone.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Gdrc.Core\Gdrc.Core.csproj" />
     <ProjectReference Include="..\Gdrc.Data\Gdrc.Data.csproj" />
   </ItemGroup>
@@ -33,6 +37,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>icone.ico</ApplicationIcon>
   </PropertyGroup>
 
 </Project>

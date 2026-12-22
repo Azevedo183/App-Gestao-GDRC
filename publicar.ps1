@@ -19,7 +19,8 @@ vpk download github --repoUrl $repo --token $env:GITHUB_TOKEN
 
 # 4) Empacotar (cria o Setup.exe e os pacotes de atualização na pasta Releases)
 vpk pack --packId GdrCepoesApp --packTitle "Gestão G.D.R. Cepões" `
-         --packVersion $Versao --packDir publish --mainExe Gdrc.Desktop.exe
+         --packVersion $Versao --packDir publish --mainExe Gdrc.Desktop.exe `
+         --icon Gdrc.Desktop\icone.ico
 
 # 5) Publicar no GitHub
 vpk upload github --repoUrl $repo --token $env:GITHUB_TOKEN `
