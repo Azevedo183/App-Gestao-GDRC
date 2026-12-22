@@ -116,8 +116,10 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Versao}" Foreground="#6F82B8"
+                    <TextBlock DockPanel.Dock="Bottom" Text="Desenvolvido por Armando Azevedo" Foreground="#6F82B8"
                                FontSize="11" Margin="24,0,0,18" />
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Versao}" Foreground="#6F82B8"
+           FontSize="11" Margin="24,0,0,0" />
 
                     <ItemsControl ItemsSource="{Binding Menu}">
                         <ItemsControl.ItemTemplate>

@@ -1,6 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <None Remove="Assets\logo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Gdrc.Core\Gdrc.Core.csproj" />
     <ProjectReference Include="..\Gdrc.Data\Gdrc.Data.csproj" />
   </ItemGroup>
@@ -15,6 +19,12 @@
     </PackageReference>
     <PackageReference Include="QuestPDF" Version="2026.9.2" />
     <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\logo.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Resource>
   </ItemGroup>
 
   <PropertyGroup>
