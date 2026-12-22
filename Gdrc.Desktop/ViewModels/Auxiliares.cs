@@ -49,4 +49,12 @@ public static class Textos
         new string(s.Normalize(NormalizationForm.FormD)
             .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
             .ToArray()).ToLowerInvariant();
+
+}
+
+public record ContaOpcao(int Id, string Nome);
+
+public record SocioOpcao(int Id, int Numero, string Nome)
+{
+    public override string ToString() => $"{Numero} — {Nome}";
 }

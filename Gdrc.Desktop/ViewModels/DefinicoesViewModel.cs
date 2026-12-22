@@ -14,7 +14,7 @@ using Gdrc.Data;
 namespace Gdrc.Desktop.ViewModels;
 
 public record QuotaLinha(int Ano, decimal Valor);
-public record ContaLinha(string Nome, decimal SaldoInicial, decimal SaldoAtual);
+public record ContaLinha(string Nome, decimal SaldoInicial, decimal SaldoAtual, bool Negativo = false);
 
 public partial class DefinicoesViewModel : ObservableObject
 {
@@ -194,7 +194,7 @@ public partial class DefinicoesViewModel : ObservableObject
         foreach (var c in db.Contas.AsNoTracking().ToList().OrderBy(c => c.Nome))
         {
             var saldo = c.SaldoInicial + movimentos.Where(m => m.ContaId == c.Id).Sum(m => m.Valor);
-            Contas.Add(new ContaLinha(c.Nome, c.SaldoInicial, saldo));
+            Contas.Add(new ContaLinha(c.Nome, c.SaldoInicial, saldo, saldo < 0));
         }
     }
 

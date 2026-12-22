@@ -32,6 +32,9 @@ public partial class FichaSocioViewModel : ObservableObject
     [ObservableProperty] private string _situacao = "";
     [ObservableProperty] private bool _emDivida;
     [ObservableProperty] private string _aviso = "";
+    [ObservableProperty] private string _estadoPill = "neutral";
+    [ObservableProperty] private string _cartaoPill = "neutral";
+    [ObservableProperty] private string _situacaoPill = "neutral";
 
     public ObservableCollection<PagamentoFicha> Pagamentos { get; } = new();
 
@@ -58,6 +61,8 @@ public partial class FichaSocioViewModel : ObservableObject
         Morada = Ou(s.Morada);
         Observacoes = Ou(s.Observacoes);
         CartaoTexto = s.Cartao == EstadoCartao.Entregue ? "Entregue" : "Pendente";
+        EstadoPill = s.Estado == EstadoSocio.Ativo ? "active" : "neutral";
+        CartaoPill = s.Cartao == EstadoCartao.Entregue ? "ok" : "pending";
 
         Pagamentos.Clear();
         var movimentos = db.Movimentos.AsNoTracking().Include(m => m.Conta)
@@ -76,6 +81,13 @@ public partial class FichaSocioViewModel : ObservableObject
             Divida = p.Divida.ToString("C2");
             Situacao = Textos.Situacao(p.Situacao);
             EmDivida = p.Situacao == SituacaoQuotas.EmDivida;
+            SituacaoPill = p.Situacao switch
+            {
+                SituacaoQuotas.EmDivida => "debt",
+                SituacaoQuotas.Credito => "active",
+                SituacaoQuotas.EmDia => "ok",
+                _ => "neutral"
+            };
             Aviso = "";
         }
         catch (InvalidOperationException ex)   // quotas ainda não definidas

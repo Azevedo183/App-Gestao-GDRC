@@ -49,19 +49,8 @@ public partial class MainViewModel : ObservableObject
         PaginaAtual = destino switch
         {
             "Inicio" => new InicioViewModel(Navegar),
-
-            // Páginas centrais
             "Secretaria" or "Socios" => new SociosViewModel(AbrirFicha, Navegar),
             "Tesouraria" => new TesourariaCentralViewModel(Navegar),
-
-            // Secretaria
-            "Quotas" => new QuotasViewModel(),
-
-            // Tesouraria
-            "Bar" => new BarViewModel(),
-            "Despesas" => new DespesasViewModel(),
-            "Movimentos" => new TesourariaViewModel(),   // receitas e transferências
-
             "Relatorios" => new RelatoriosViewModel(),
             "Configuracoes" => new DefinicoesViewModel(),
             _ => new EmBreveViewModel(destino)
@@ -78,12 +67,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Destaca na barra lateral a secção a que a página atual pertence.</summary>
     private void MarcarMenu(string destino)
     {
-        var seccao = destino switch
-        {
-            "Secretaria" or "Socios" or "Quotas" => "Secretaria",
-            "Tesouraria" or "Bar" or "Despesas" or "Movimentos" => "Tesouraria",
-            _ => destino
-        };
+        var seccao = destino == "Socios" ? "Secretaria" : destino;
         foreach (var item in Menu) item.Ativo = item.Destino == seccao;
     }
 }

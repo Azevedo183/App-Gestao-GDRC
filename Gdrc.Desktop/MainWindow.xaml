@@ -46,26 +46,11 @@
         <DataTemplate DataType="{x:Type vm:SocioFormViewModel}">
             <views:SocioFormView />
         </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:QuotasViewModel}">
-            <views:QuotasView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:BarViewModel}">
-            <views:BarView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:DespesasViewModel}">
-            <views:DespesasView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:TesourariaViewModel}">
-            <views:TesourariaView />
-        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:FichaSocioViewModel}">
             <views:FichaSocioView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:QuotaFormViewModel}">
             <views:QuotaFormView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SecretariaCentralViewModel}">
-            <views:SecretariaCentralView />
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:TesourariaCentralViewModel}">
             <views:TesourariaCentralView />
