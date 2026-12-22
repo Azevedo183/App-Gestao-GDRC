@@ -5,7 +5,11 @@
         xmlns:vm="clr-namespace:Gdrc.Desktop.ViewModels"
         xmlns:views="clr-namespace:Gdrc.Desktop.Views"
         Style="{StaticResource MaterialDesignWindow}"
-        Title="Gestão G.D.R. Cepões" Height="820" Width="1360" MinWidth="1060" MinHeight="660">
+        Title="Gestão do Grupo Desportivo e Recreativo de Cepões"
+        Height="820" Width="1360"
+        MinWidth="1060" MinHeight="660"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
         <!-- Botões da barra lateral -->
