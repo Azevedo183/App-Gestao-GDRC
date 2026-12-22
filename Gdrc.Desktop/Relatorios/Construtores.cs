@@ -128,7 +128,7 @@ public static class Construtores
             .ToList()
             .Where(m => m.Data >= de && m.Data <= ate)
             .Where(m => capa == null || m.Capa == capa)
-            .OrderBy(m => m.Capa).ThenBy(m => m.NumeroArquivo).ThenBy(m => m.Data)
+            .OrderBy(m => m.Capa).ThenBy(m => m.AnoArquivo).ThenBy(m => m.NumeroArquivo).ThenBy(m => m.Data)
             .ToList();
 
         var r = new RelatorioTabela
@@ -137,7 +137,7 @@ public static class Construtores
             Subtitulo = $"{de:dd/MM/yyyy} a {ate:dd/MM/yyyy} · {despesas.Count} despesas",
             Colunas =
             {
-                new("Capa", 0.8f), new("Nº", 0.6f), new("Data", 1f), new("Descrição", 3.5f),
+                new("Capa", 0.8f), new("Ano", 0.7f), new("Nº", 0.6f), new("Data", 1f), new("Descrição", 3.5f),
                 new("Fornecedor", 2f), new("Pago por", 1.4f), new("Valor", 1.1f, true)
             }
         };
@@ -145,11 +145,11 @@ public static class Construtores
         foreach (var m in despesas)
             r.Linhas.Add(new object?[]
             {
-                m.Capa?.ToString() ?? "", m.NumeroArquivo, m.Data, m.Descricao,
+                m.Capa?.ToString() ?? "", m.AnoArquivo, m.NumeroArquivo, m.Data, m.Descricao,
                 m.Fornecedor?.Nome ?? "", m.Conta.Nome, -m.Valor
             });
 
-        r.Totais = new object?[] { "", "", "", "Total", "", "", despesas.Sum(m => -m.Valor) };
+        r.Totais = new object?[] { "", "", "", "", "Total", "", "", despesas.Sum(m => -m.Valor) };
         return r;
     }
 

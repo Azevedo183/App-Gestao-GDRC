@@ -49,8 +49,8 @@ public class GdrcDbContext : DbContext
             e.HasIndex(x => x.Data);
             e.HasIndex(x => x.TransferenciaId);
 
-            // Nº único dentro de cada capa (vários NULL são permitidos)
-            e.HasIndex(x => new { x.Capa, x.NumeroArquivo }).IsUnique();
+            // Nº único por capa E por ano (em SQLite vários NULL são permitidos)
+            e.HasIndex(x => new { x.Capa, x.AnoArquivo, x.NumeroArquivo }).IsUnique();
         });
 
         // Dinheiro guardado em cêntimos (inteiro): sem erros de arredondamento.

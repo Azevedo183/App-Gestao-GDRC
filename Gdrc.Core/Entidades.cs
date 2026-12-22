@@ -58,6 +58,7 @@ public class Movimento
     public string Descricao { get; set; } = "";
     public MeioPagamento? Meio { get; set; }
     public string? Observacoes { get; set; }
+    public int? AnoArquivo { get; set; }     // ano da fatura: a numeração de cada capa recomeça todos os anos
 
     // Quotas
     public int? SocioId { get; set; }

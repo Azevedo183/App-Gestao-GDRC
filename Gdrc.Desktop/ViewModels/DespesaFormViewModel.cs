@@ -40,12 +40,16 @@ public partial class DespesaFormViewModel : ObservableObject, IFormularioDialogo
 
     // Ao mudar de capa sugere o número seguinte dessa capa (cada capa tem a sua numeração).
     partial void OnCapaChanged(CapaArquivo value) => SugerirNumero();
-
+    partial void OnDataChanged(DateTime? value) => SugerirNumero();
     private void SugerirNumero()
     {
-        using var db = App.AbrirDb();
+        var ano = (Data ?? DateTime.Today).Year;
         var capa = Capa;
-        var maximo = db.Movimentos.Where(m => m.Capa == capa).Select(m => m.NumeroArquivo).Max() ?? 0;
+        using var db = App.AbrirDb();
+        var maximo = db.Movimentos
+            .Where(m => m.Capa == capa && m.AnoArquivo == ano)
+            .Select(m => m.NumeroArquivo)
+            .Max() ?? 0;
         Numero = (maximo + 1).ToString();
     }
 
@@ -70,11 +74,14 @@ public partial class DespesaFormViewModel : ObservableObject, IFormularioDialogo
         using var db = App.AbrirDb();
 
         // O número tem de ser único dentro de cada capa.
+        // O número tem de ser único dentro de cada capa e de cada ano.
         var capa = Capa;
-        var repetida = db.Movimentos.FirstOrDefault(m => m.Capa == capa && m.NumeroArquivo == numero);
+        var ano = Data.Value.Year;
+        var repetida = db.Movimentos.FirstOrDefault(m =>
+            m.Capa == capa && m.AnoArquivo == ano && m.NumeroArquivo == numero);
         if (repetida is not null)
         {
-            Erro = $"Já existe a fatura nº {numero} na capa {capa}: {repetida.Descricao}.";
+            Erro = $"Já existe a fatura nº {numero} de {ano} na capa {capa}: {repetida.Descricao}.";
             return false;
         }
 
@@ -100,6 +107,7 @@ public partial class DespesaFormViewModel : ObservableObject, IFormularioDialogo
             Descricao = Descricao.Trim(),
             Capa = capa,
             NumeroArquivo = numero,
+            AnoArquivo = ano,
             Fornecedor = fornecedor,
             Observacoes = string.IsNullOrWhiteSpace(Observacoes) ? null : Observacoes.Trim()
         });
