@@ -51,6 +51,9 @@ public class GdrcDbContext : DbContext
 
             // Nº único por capa E por ano (em SQLite vários NULL são permitidos)
             e.HasIndex(x => new { x.Capa, x.AnoArquivo, x.NumeroArquivo }).IsUnique();
+
+            // Cada número de recibo só existe uma vez por ano (os NULL, dos movimentos sem recibo, são permitidos)
+            e.HasIndex(x => new { x.AnoRecibo, x.NumeroRecibo }).IsUnique();
         });
 
         // Dinheiro guardado em cêntimos (inteiro): sem erros de arredondamento.

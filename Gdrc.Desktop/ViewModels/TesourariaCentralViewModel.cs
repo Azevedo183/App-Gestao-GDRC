@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Gdrc.Core;
 using Gdrc.Data;
 using Microsoft.EntityFrameworkCore;
+using Gdrc.Desktop.Relatorios;
 
 namespace Gdrc.Desktop.ViewModels;
 
@@ -13,7 +14,11 @@ public record ContaCartao(string Nome, string Saldo, bool Negativo, string Etiqu
 
 /// <summary>CorValor: pos (verde), neg (vermelho) ou neutro (transferências).</summary>
 public record MovimentoTes(DateOnly Data, string Tipo, string TipoPill, string Conta, string Descricao,
-    string TextoValor, string CorValor, int[] Ids);
+    string TextoValor, string CorValor, int[] Ids)
+{
+    /// <summary>Só as quotas e as receitas têm recibo.</summary>
+    public bool PodeRecibo => Tipo is "Quota" or "Receita";
+}
 
 public partial class TesourariaCentralViewModel : ObservableObject
 {
@@ -207,5 +212,30 @@ public partial class TesourariaCentralViewModel : ObservableObject
             db.SaveChanges();
         }
         Carregar();
+    }
+
+    [RelayCommand]
+    private async Task GerarReciboAsync(MovimentoTes? linha)
+    {
+        if (linha is null || !linha.PodeRecibo) return;
+        var id = linha.Ids[0];
+
+        if (linha.Tipo == "Quota")
+        {
+            try
+            {
+                using var db = App.AbrirDb();
+                Recibos.Abrir(db, id);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Não foi possível gerar o recibo: " + ex.Message, "Recibo",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            return;
+        }
+
+        // Receita: pergunta primeiro quem pagou
+        await Dialogos.MostrarAsync(new ReciboReceitaFormViewModel(id));
     }
 }

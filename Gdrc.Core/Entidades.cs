@@ -73,4 +73,9 @@ public class Movimento
 
     // Transferências: as duas pernas partilham o mesmo Guid
     public Guid? TransferenciaId { get; set; }
+
+    // Recibos: numeração própria, sequencial por ano (atribuída na primeira emissão)
+    public int? AnoRecibo { get; set; }
+    public int? NumeroRecibo { get; set; }
+    public string? PagadorRecibo { get; set; }   // receitas: nome de quem pagou (nas quotas é o sócio)
 }

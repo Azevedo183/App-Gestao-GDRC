@@ -21,15 +21,19 @@ public static class Recibos
 
     public static string Gerar(GdrcDbContext db, int movimentoId)
     {
-        var m = db.Movimentos.AsNoTracking()
-            .Include(x => x.Socio)
-            .First(x => x.Id == movimentoId && x.Tipo == TipoMovimento.Quota);
+        var m = db.Movimentos
+        .Include(x => x.Socio)
+        .First(x => x.Id == movimentoId &&
+                (x.Tipo == TipoMovimento.Quota || x.Tipo == TipoMovimento.Receita));
 
-        var numero = $"{m.Data.Year}/{m.Id:0000}";
-        var nome = m.Socio?.Nome ?? "—";
-        var numeroSocio = m.Socio?.Numero.ToString() ?? "—";
+        var ehSocio = m.Tipo == TipoMovimento.Quota;
+        var numero = NumeroDoRecibo(db, m);   // atribui o próximo número do ano na primeira emissão
+        var nome = ehSocio ? (m.Socio?.Nome ?? "—") : (m.PagadorRecibo ?? "—");
+        var numeroSocio = ehSocio ? (m.Socio?.Numero.ToString() ?? "—") : "—";
         var valor = m.Valor.ToString("C2", Formato.Pt);
-        var referente = m.AnoQuota is int ano ? $"Quota do ano {ano}" : "Pagamento adiantado de quotas";
+        var referente = ehSocio
+            ? (m.AnoQuota is int ano ? $"Quota do ano {ano}" : "Pagamento adiantado de quotas")
+            : m.Descricao;
         var forma = m.Meio switch
         {
             MeioPagamento.Dinheiro => "Dinheiro",
@@ -43,7 +47,7 @@ public static class Recibos
         var pasta = Path.Combine(Path.GetTempPath(), "GdrCepoes-Recibos");
         Directory.CreateDirectory(pasta);
         var ficheiro = Path.Combine(pasta,
-            $"Recibo {m.Data.Year}-{m.Id:0000} {Formato.NomeFicheiro(nome)}.pdf");
+            $"Recibo {numero.Replace('/', '-')} {Formato.NomeFicheiro(nome)}.pdf");
 
         QuestPDF.Settings.License = LicenseType.Community;
         var logo = CarregarLogo();
@@ -61,14 +65,14 @@ public static class Recibos
                 {
                     // Metade esquerda: Original (para o sócio)
                     row.RelativeItem().PaddingRight(12)
-                        .Element(c => ComporVia(c, "Original / Sócio", logo, numero, m.Data, nome, numeroSocio, valor, referente, forma, m.Observacoes, emitidoEm));
+                        .Element(c => ComporVia(c, "Original / Sócio", logo, numero, m.Data, nome, numeroSocio, valor, referente, forma, m.Observacoes, emitidoEm, ehSocio));
 
                     // Linha vertical tracejada ao centro para corte
                     row.AutoItem().LineVertical(1).LineColor(Colors.Grey.Darken1).LineDashPattern(new float[] { 4, 4 });
 
                     // Metade direita: Duplicado (para arquivo)
                     row.RelativeItem().PaddingLeft(12)
-                        .Element(c => ComporVia(c, "Duplicado / Arquivo", logo, numero, m.Data, nome, numeroSocio, valor, referente, forma, m.Observacoes, emitidoEm));
+                        .Element(c => ComporVia(c, "Duplicado / Arquivo", logo, numero, m.Data, nome, numeroSocio, valor, referente, forma, m.Observacoes, emitidoEm, ehSocio));
                 });
             });
         }).GeneratePdf(ficheiro);
@@ -88,7 +92,8 @@ public static class Recibos
         string referente,
         string forma,
         string? observacoes,
-        string emitidoEm)
+        string emitidoEm,
+        bool socio)
     {
         var corCabecalhoTabela = "#E6E6F5"; // tom lilás/azulado suave idêntico ao exemplo
 
@@ -116,7 +121,8 @@ public static class Recibos
                 header.ConstantItem(165).PaddingTop(14).AlignRight().Column(c =>
                 {
                     c.Item().Text(nome).Bold().FontSize(9.5f);
-                    c.Item().PaddingTop(2).Text($"Sócio Nº {numeroSocio}").FontSize(8f).FontColor(Colors.Grey.Darken2);
+                    c.Item().PaddingTop(2).Text(socio ? $"Sócio Nº {numeroSocio}" : "Não sócio")
+    .FontSize(8f).FontColor(Colors.Grey.Darken2);
                 });
             });
 
@@ -151,14 +157,14 @@ public static class Recibos
                     h.Cell().Element(HeaderCell).Text("Data Emissão").Bold().FontSize(7.5f);
                     h.Cell().Element(HeaderCell).Text("Local Emissão").Bold().FontSize(7.5f);
                     h.Cell().Element(HeaderCell).Text("Forma Pagamento").Bold().FontSize(7.5f);
-                    h.Cell().Element(HeaderCell).Text("Sócio Nº").Bold().FontSize(7.5f);
+                    h.Cell().Element(HeaderCell).Text(socio ? "Sócio Nº" : "Tipo").Bold().FontSize(7.5f);
                     h.Cell().Element(HeaderCell).Text("Recibo Nº").Bold().FontSize(7.5f);
                 });
 
                 table.Cell().Element(ValueCell).Text($"{data:dd/MM/yyyy}").FontSize(8);
                 table.Cell().Element(ValueCell).Text("Lamego").FontSize(8);
                 table.Cell().Element(ValueCell).Text(forma).FontSize(8);
-                table.Cell().Element(ValueCell).Text(numeroSocio).FontSize(8);
+                table.Cell().Element(ValueCell).Text(socio ? numeroSocio : "Receita").FontSize(8);
                 table.Cell().Element(ValueCell).Text(numero).Bold().FontSize(8);
             });
 
@@ -178,7 +184,7 @@ public static class Recibos
                     r.RelativeItem().BorderRight(0.6f).BorderColor(Colors.Black).Padding(6).Column(item =>
                     {
                         item.Item().Text(referente).FontSize(8.5f);
-                        item.Item().PaddingTop(2).PaddingLeft(12).Text("Quota de sócio — Isento de IVA").Italic().FontSize(7.5f).FontColor(Colors.Grey.Darken1);
+                        item.Item().PaddingTop(2).PaddingLeft(12).Text(socio ? "Quota de sócio — Isento de IVA" : "Receita do clube").Italic().FontSize(7.5f).FontColor(Colors.Grey.Darken1);
                     });
 
                     r.ConstantItem(75).Padding(6).AlignRight().Text(valor).FontSize(8.5f);
@@ -198,7 +204,7 @@ public static class Recibos
                     if (!string.IsNullOrWhiteSpace(observacoes))
                         obs.Item().Text(observacoes).FontSize(7.5f);
 
-                    obs.Item().Text($"Sócio: {numeroSocio} — {nome}").FontSize(7f).FontColor(Colors.Grey.Darken2);
+                    obs.Item().Text(socio ? $"Sócio: {numeroSocio} — {nome}" : $"Recebido de: {nome}").FontSize(7f).FontColor(Colors.Grey.Darken2);
                     obs.Item().Text($"Emitido por: Sistema em {emitidoEm}").FontSize(7f).FontColor(Colors.Grey.Darken2);
                 });
             });
@@ -258,5 +264,17 @@ public static class Recibos
         {
             return null;   // sem logótipo, o recibo sai na mesma
         }
+    }
+    private static string NumeroDoRecibo(GdrcDbContext db, Movimento m)
+    {
+        if (m.NumeroRecibo is null)
+        {
+            var ano = m.Data.Year;
+            var ultimo = db.Movimentos.Where(x => x.AnoRecibo == ano).Max(x => x.NumeroRecibo) ?? 0;
+            m.AnoRecibo = ano;
+            m.NumeroRecibo = ultimo + 1;
+            db.SaveChanges();
+        }
+        return $"{m.AnoRecibo}/{m.NumeroRecibo:0000}";
     }
 }

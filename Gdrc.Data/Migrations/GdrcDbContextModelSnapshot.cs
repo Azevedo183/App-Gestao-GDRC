@@ -15,7 +15,7 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222223947_AnoArquivo_1";
+    public override string LastMigrationId => "20261224231050_NumeroRecibo";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -73,6 +73,9 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("AnoQuota")
                     .HasColumnType("INTEGER");
 
+                b.Property<int?>("AnoRecibo")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("Capa")
                     .HasColumnType("TEXT");
 
@@ -95,7 +98,13 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("NumeroArquivo")
                     .HasColumnType("INTEGER");
 
+                b.Property<int?>("NumeroRecibo")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("Observacoes")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PagadorRecibo")
                     .HasColumnType("TEXT");
 
                 b.Property<int?>("SocioId")
@@ -122,6 +131,9 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("SocioId");
 
                 b.HasIndex("TransferenciaId");
+
+                b.HasIndex("AnoRecibo", "NumeroRecibo")
+                    .IsUnique();
 
                 b.HasIndex("Capa", "AnoArquivo", "NumeroArquivo")
                     .IsUnique();

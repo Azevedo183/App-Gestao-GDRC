@@ -74,6 +74,9 @@
         <DataTemplate DataType="{x:Type vm:FechoBarFormViewModel}">
             <views:FechoBarFormView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReciboReceitaFormViewModel}">
+            <views:ReciboReceitaFormView />
+        </DataTemplate>
 
 
         <DataTemplate DataType="{x:Type vm:EmBreveViewModel}">
