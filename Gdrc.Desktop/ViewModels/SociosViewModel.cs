@@ -15,7 +15,6 @@ public record SocioLinha(int Id, int Numero, string Nome, string Estado, string 
 
 public partial class SociosViewModel : ObservableObject
 {
-    private readonly Action<int> _abrirFicha;
     private readonly Action<string> _navegar;
     private List<SocioPosicao> _todos = new();
 
@@ -40,12 +39,11 @@ public partial class SociosViewModel : ObservableObject
 
     public ObservableCollection<SocioLinha> Socios { get; } = new();
 
-    public SociosViewModel(Action<int> abrirFicha, Action<string> navegar)
+    public SociosViewModel(Action<string> navegar)
     {
-        _abrirFicha = abrirFicha;
         _navegar = navegar;
         Carregar();
-    }
+    }   
 
     partial void OnPesquisaChanged(string value) => Filtrar();
     partial void OnApenasAtivosChanged(bool value) => Filtrar();
@@ -147,9 +145,31 @@ public partial class SociosViewModel : ObservableObject
         linha is null ? Task.CompletedTask : MostrarEAtualizarAsync(new SocioFormViewModel(linha.Id));
 
     [RelayCommand]
-    private void VerFicha(SocioLinha? linha)
+    private Task VerFichaAsync(SocioLinha? linha) =>
+        linha is null ? Task.CompletedTask : AbrirFichaAsync(linha.Id);
+
+    /// <summary>
+    /// Mostra a ficha. "Editar" e "Registar quota" fecham a ficha, abrem o pop-up pedido e,
+    /// no fim, a ficha volta a abrir já atualizada.
+    /// </summary>
+    private async Task AbrirFichaAsync(int socioId)
     {
-        if (linha is not null) _abrirFicha(linha.Id);
+        while (true)
+        {
+            var resultado = await Dialogos.MostrarFichaAsync(new FichaSocioViewModel(socioId));
+            switch (resultado as string)
+            {
+                case "editar":
+                    await Dialogos.MostrarAsync(new SocioFormViewModel(socioId));
+                    break;
+                case "quota":
+                    await Dialogos.MostrarAsync(new QuotaFormViewModel(socioId));
+                    break;
+                default:
+                    Carregar();   // atualiza a lista (cartão alterado, quotas, etc.)
+                    return;
+            }
+        }
     }
 
     [RelayCommand]

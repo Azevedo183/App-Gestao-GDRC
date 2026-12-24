@@ -24,6 +24,9 @@ public static class Dialogos
         });
         return Equals(resultado, true);
     }
+    /// <summary>Mostra um pop-up que fecha com um texto ("editar", "quota", "fechar"…) em vez de true/false.</summary>
+    public static async Task<object?> MostrarFichaAsync(object conteudo) =>
+        await DialogHost.Show(conteudo, "Principal");
 }
 
 public static class Textos

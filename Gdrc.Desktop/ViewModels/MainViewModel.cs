@@ -49,7 +49,7 @@ public partial class MainViewModel : ObservableObject
         PaginaAtual = destino switch
         {
             "Inicio" => new InicioViewModel(Navegar),
-            "Secretaria" or "Socios" => new SociosViewModel(AbrirFicha, Navegar),
+            "Secretaria" or "Socios" => new SociosViewModel(Navegar),
             "Tesouraria" => new TesourariaCentralViewModel(Navegar),
             "Relatorios" => new RelatoriosViewModel(),
             "Configuracoes" => new DefinicoesViewModel(),
