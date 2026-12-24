@@ -83,6 +83,69 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <!-- Relatórios guardados -->
+            <materialDesign:Card Margin="0,0,0,24" Padding="22,18" UniformCornerRadius="10">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Relatórios guardados" FontSize="14" FontWeight="Bold"
+                                       Foreground="#0F172A" />
+                            <TextBlock Style="{StaticResource GdrKpiNota}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                       Text="Cada relatório fica guardado aqui automaticamente, para abrires outra vez quando precisares. Os recibos ficam na subpasta «Recibos»." />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Abrir pasta" Style="{StaticResource GdrBtnOutline}"
+                                VerticalAlignment="Top" Command="{Binding AbrirPastaCommand}" />
+                    </Grid>
+
+                    <DataGrid ItemsSource="{Binding Guardados}" Style="{StaticResource GdrDataGrid}"
+                              MaxHeight="380" Margin="0,14,0,0">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Tipo" Width="90" SortMemberPath="Tipo">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ContentControl Style="{StaticResource GdrPill}"
+                                                        Tag="{Binding TipoPill}" Content="{Binding Tipo}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Relatório" Width="*" Binding="{Binding Nome}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Criado em" Width="150"
+                                                Binding="{Binding Data, StringFormat={}{0:dd/MM/yyyy HH:mm}}" />
+                            <DataGridTextColumn Header="Tamanho" Width="90" Binding="{Binding Tamanho}"
+                                                HeaderStyle="{StaticResource GdrColHeaderDireita}"
+                                                ElementStyle="{StaticResource GdrCelulaDireita}" />
+                            <DataGridTemplateColumn Header="" Width="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Content="Abrir" Style="{StaticResource GdrBtnSm}"
+                                                    Command="{Binding DataContext.AbrirGuardadoCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" />
+                                            <Button Width="30" Height="30" Margin="6,0,0,0" ToolTip="Apagar este relatório"
+                                                    Style="{StaticResource MaterialDesignIconButton}"
+                                                    Command="{Binding DataContext.ApagarGuardadoCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}">
+                                                <materialDesign:PackIcon Kind="TrashCanOutline" Foreground="#C62828" />
+                                            </Button>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </materialDesign:Card>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

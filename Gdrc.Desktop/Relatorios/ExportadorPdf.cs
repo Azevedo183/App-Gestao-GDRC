@@ -44,14 +44,14 @@ public static class ExportadorPdf
                     {
                         var fundo = i % 2 == 0 ? Colors.White : Colors.Grey.Lighten4;
                         for (var j = 0; j < r.Colunas.Count; j++)
-                            Celula(tabela.Cell().Background(fundo), r.Colunas[j].Direita)
-                                .Text(Formato.Texto(r.Linhas[i][j]));
+                            Escrever(Celula(tabela.Cell().Background(fundo), r.Colunas[j].Direita),
+                                r.Linhas[i][j], negrito: false);
                     }
 
                     if (r.Totais is not null)
                         for (var j = 0; j < r.Colunas.Count; j++)
-                            Celula(tabela.Cell().Background(Colors.Grey.Lighten3), r.Colunas[j].Direita)
-                                .Text(Formato.Texto(r.Totais[j])).Bold();
+                            Escrever(Celula(tabela.Cell().Background(Colors.Grey.Lighten3), r.Colunas[j].Direita),
+                                r.Totais[j], negrito: true);
                 });
 
                 pagina.Footer().Row(linha =>
@@ -71,6 +71,24 @@ public static class ExportadorPdf
                 });
             });
         }).GeneratePdf(caminho);
+    }
+
+    /// <summary>Escreve o valor na célula: balão arredondado, texto colorido ou texto normal.</summary>
+    private static void Escrever(IContainer celula, object? valor, bool negrito)
+    {
+        if (valor is Balao b)
+        {
+            var (fundo, borda, texto) = Paleta.DoBalao(b.Variante);
+            celula.AlignLeft().AlignMiddle()
+                .CornerRadius(9).Border(0.6f).BorderColor(borda).Background(fundo)
+                .PaddingHorizontal(7).PaddingVertical(1.5f)
+                .Text(b.Texto).FontSize(8).SemiBold().FontColor(texto);
+            return;
+        }
+
+        var descritor = celula.Text(Formato.Texto(valor));
+        if (negrito) descritor.Bold();
+        if (valor is Colorido c) descritor.FontColor(c.Cor);
     }
 
     private static IContainer Celula(IContainer container, bool alinharDireita)

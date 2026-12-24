@@ -1,13 +1,13 @@
 ﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gdrc.Core;
 using Gdrc.Desktop.Relatorios;
 using MaterialDesignThemes.Wpf;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Win32;
 
 namespace Gdrc.Desktop.ViewModels;
 
@@ -16,6 +16,8 @@ public record RelatorioCartao(string Titulo, string Descricao, PackIconKind Icon
     public string ParametroPdf => $"{Codigo}|pdf";
     public string ParametroExcel => $"{Codigo}|xlsx";
 }
+
+public record RelatorioGuardado(string Nome, string Caminho, DateTime Data, string Tamanho, string Tipo, string TipoPill);
 
 public partial class RelatoriosViewModel : ObservableObject
 {
@@ -29,6 +31,7 @@ public partial class RelatoriosViewModel : ObservableObject
 
     public string[] Capas { get; } = { "Todas", "Grupo", "Bar" };
     public ObservableCollection<ContaOpcao> Contas { get; } = new();
+    public ObservableCollection<RelatorioGuardado> Guardados { get; } = new();
 
     public ObservableCollection<RelatorioCartao> Cartoes { get; } = new()
     {
@@ -50,10 +53,13 @@ public partial class RelatoriosViewModel : ObservableObject
 
     public RelatoriosViewModel()
     {
-        using var db = App.AbrirDb();
-        foreach (var c in db.Contas.AsNoTracking().ToList().OrderBy(c => c.Nome))
-            Contas.Add(new ContaOpcao(c.Id, c.Nome));
+        using (var db = App.AbrirDb())
+        {
+            foreach (var c in db.Contas.AsNoTracking().ToList().OrderBy(c => c.Nome))
+                Contas.Add(new ContaOpcao(c.Id, c.Nome));
+        }
         ContaSelecionada = Contas.FirstOrDefault();
+        CarregarGuardados();
     }
 
     /// <summary>O parâmetro tem a forma "Relatorio|formato", por exemplo "MapaCaixa|pdf".</summary>
@@ -100,27 +106,99 @@ public partial class RelatoriosViewModel : ObservableObject
                 _ => throw new ArgumentException($"Relatório desconhecido: {tipo}")
             };
 
-            var dialogo = new SaveFileDialog
-            {
-                FileName = $"{Formato.NomeFicheiro(relatorio.Titulo)} {DateTime.Today:yyyy-MM-dd}",
-                DefaultExt = formato == "pdf" ? ".pdf" : ".xlsx",
-                Filter = formato == "pdf" ? "PDF (*.pdf)|*.pdf" : "Excel (*.xlsx)|*.xlsx"
-            };
-            if (dialogo.ShowDialog() != true) return;
+            // Guarda sempre na pasta da aplicação, sem perguntar onde
+            Directory.CreateDirectory(App.PastaRelatorios);
+            var caminho = CaminhoLivre(App.PastaRelatorios,
+                $"{Formato.NomeFicheiro(relatorio.Titulo)} {DateTime.Now:yyyy-MM-dd HH-mm}",
+                formato == "pdf" ? ".pdf" : ".xlsx");
 
-            if (formato == "pdf") ExportadorPdf.Gerar(relatorio, dialogo.FileName);
-            else ExportadorExcel.Gerar(relatorio, dialogo.FileName);
+            if (formato == "pdf") ExportadorPdf.Gerar(relatorio, caminho);
+            else ExportadorExcel.Gerar(relatorio, caminho);
 
-            Mensagem = $"Guardado em {dialogo.FileName}";
-            Process.Start(new ProcessStartInfo(dialogo.FileName) { UseShellExecute = true });
+            Mensagem = $"Guardado em «Relatórios guardados»: {Path.GetFileName(caminho)}";
+            CarregarGuardados();
+            Process.Start(new ProcessStartInfo(caminho) { UseShellExecute = true });
         }
         catch (IOException ex)
         {
-            Erro = "Não foi possível gravar o ficheiro (está aberto noutro programa?). " + ex.Message;
+            Erro = "Não foi possível gravar o ficheiro. " + ex.Message;
         }
         catch (Exception ex)
         {
             Erro = ex.Message;
         }
+    }
+
+    // ---------- relatórios guardados ----------
+
+    private static string CaminhoLivre(string pasta, string nomeBase, string extensao)
+    {
+        var caminho = Path.Combine(pasta, nomeBase + extensao);
+        for (var i = 2; File.Exists(caminho); i++)
+            caminho = Path.Combine(pasta, $"{nomeBase} ({i}){extensao}");
+        return caminho;
+    }
+
+    private static string Tamanho(long bytes) =>
+        bytes < 1024 * 1024 ? $"{Math.Max(1, bytes / 1024)} KB" : $"{bytes / 1048576.0:0.0} MB";
+
+    private void CarregarGuardados()
+    {
+        Guardados.Clear();
+        if (!Directory.Exists(App.PastaRelatorios)) return;
+
+        var ficheiros = new DirectoryInfo(App.PastaRelatorios).GetFiles()
+            .Where(f => f.Extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase) ||
+                        f.Extension.Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(f => f.LastWriteTime)
+            .Take(50);
+
+        foreach (var f in ficheiros)
+        {
+            var pdf = f.Extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase);
+            Guardados.Add(new RelatorioGuardado(Path.GetFileNameWithoutExtension(f.Name), f.FullName,
+                f.LastWriteTime, Tamanho(f.Length), pdf ? "PDF" : "Excel", pdf ? "active" : "ok"));
+        }
+    }
+
+    [RelayCommand]
+    private void AbrirGuardado(RelatorioGuardado? relatorio)
+    {
+        if (relatorio is null) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(relatorio.Caminho) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Erro = "Não foi possível abrir o ficheiro: " + ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    private void ApagarGuardado(RelatorioGuardado? relatorio)
+    {
+        if (relatorio is null) return;
+
+        var resposta = MessageBox.Show($"Apagar «{relatorio.Nome}»?\n\nO relatório pode ser gerado de novo quando for preciso.",
+            "Apagar relatório", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (resposta != MessageBoxResult.Yes) return;
+
+        try
+        {
+            File.Delete(relatorio.Caminho);
+        }
+        catch (Exception ex)
+        {
+            Erro = "Não foi possível apagar (está aberto noutro programa?). " + ex.Message;
+        }
+        CarregarGuardados();
+    }
+
+    [RelayCommand]
+    private void AbrirPasta()
+    {
+        Directory.CreateDirectory(App.PastaRelatorios);
+        Process.Start(new ProcessStartInfo(App.PastaRelatorios) { UseShellExecute = true });
     }
 }

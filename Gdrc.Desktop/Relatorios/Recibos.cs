@@ -44,7 +44,7 @@ public static class Recibos
         };
         var emitidoEm = DateTime.Now.ToString("dd/MM/yyyy HH:mm");
 
-        var pasta = Path.Combine(Path.GetTempPath(), "GdrCepoes-Recibos");
+        var pasta = Path.Combine(App.PastaRelatorios, "Recibos");
         Directory.CreateDirectory(pasta);
         var ficheiro = Path.Combine(pasta,
             $"Recibo {numero.Replace('/', '-')} {Formato.NomeFicheiro(nome)}.pdf");

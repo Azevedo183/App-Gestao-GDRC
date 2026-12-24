@@ -45,6 +45,7 @@ public partial class App : Application
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GdrCepoes");
 
     public static string CaminhoDb => Path.Combine(PastaDados, "gdrc.db");
+    public static string PastaRelatorios { get; } = Path.Combine(PastaDados, "Relatorios");
 
     public static GdrcDbContext AbrirDb()
     {
