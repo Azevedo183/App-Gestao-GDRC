@@ -36,7 +36,7 @@ public partial class FichaSocioViewModel : ObservableObject
 
     public ObservableCollection<PagamentoFicha> Pagamentos { get; } = new();
 
-    public FichaSocioViewModel(int id)
+    public FichaSocioViewModel(int id, Action value)
     {
         _id = id;
         Carregar();

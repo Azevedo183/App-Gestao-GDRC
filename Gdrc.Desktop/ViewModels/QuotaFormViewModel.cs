@@ -3,6 +3,8 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Gdrc.Core;
 using Gdrc.Data;
+using System.Windows;
+using Gdrc.Desktop.Relatorios;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gdrc.Desktop.ViewModels;
@@ -133,7 +135,7 @@ public partial class QuotaFormViewModel : ObservableObject, IFormularioDialogo
         using var db = App.AbrirDb();
         var socio = db.Socios.First(s => s.Id == SocioEscolhido.Id);
 
-        db.Movimentos.Add(new Movimento
+        var movimento = new Movimento
         {
             ContaId = ContaSelecionada.Id,
             Data = DateOnly.FromDateTime(Data.Value),
@@ -144,8 +146,25 @@ public partial class QuotaFormViewModel : ObservableObject, IFormularioDialogo
             SocioId = socio.Id,
             AnoQuota = ano,
             Observacoes = string.IsNullOrWhiteSpace(Observacoes) ? null : Observacoes.Trim()
-        });
+        };
+        db.Movimentos.Add(movimento);
         db.SaveChanges();
+
+        var resposta = MessageBox.Show(
+            $"Pagamento registado.\n\nImprimir o recibo de {valor:C2} de {socio.Nome}?",
+            "Recibo", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (resposta == MessageBoxResult.Yes)
+        {
+            try
+            {
+                Recibos.Abrir(db, movimento.Id);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Não foi possível gerar o recibo: " + ex.Message, "Recibo",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
         return true;
     }
 }

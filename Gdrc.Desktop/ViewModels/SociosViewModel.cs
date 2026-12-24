@@ -156,7 +156,7 @@ public partial class SociosViewModel : ObservableObject
     {
         while (true)
         {
-            var resultado = await Dialogos.MostrarFichaAsync(new FichaSocioViewModel(socioId));
+            var resultado = await Dialogos.MostrarFichaAsync(new FichaSocioViewModel(socioId, Carregar));
             switch (resultado as string)
             {
                 case "editar":

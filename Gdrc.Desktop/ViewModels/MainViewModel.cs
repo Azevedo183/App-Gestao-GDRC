@@ -58,12 +58,6 @@ public partial class MainViewModel : ObservableObject
         MarcarMenu(destino);
     }
 
-    public void AbrirFicha(int socioId)
-    {
-        PaginaAtual = new FichaSocioViewModel(socioId, () => Navegar("Secretaria"));
-        MarcarMenu("Secretaria");
-    }
-
     /// <summary>Destaca na barra lateral a secção a que a página atual pertence.</summary>
     private void MarcarMenu(string destino)
     {

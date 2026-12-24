@@ -23,7 +23,7 @@
                                     materialDesign:HintAssist.Hint="Até" SelectedDate="{Binding Ate}" />
                         <ComboBox Width="220" Margin="0,0,14,10"
                                   Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                  materialDesign:HintAssist.Hint="Conta (mapa de caixa)"
+                                  materialDesign:HintAssist.Hint="Conta (mapa e livro de caixa)"
                                   ItemsSource="{Binding Contas}" DisplayMemberPath="Nome"
                                   SelectedItem="{Binding ContaSelecionada}" />
                         <ComboBox Width="180" Margin="0,0,14,10"
@@ -40,142 +40,49 @@
             <TextBlock Text="{Binding Mensagem}" Foreground="#2E7D32" TextWrapping="Wrap" Margin="0,14,0,0" />
 
             <!-- Relatórios -->
-            <Grid Margin="0,16,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <!-- Lista de sócios -->
-                <materialDesign:Card Grid.Column="0" UniformCornerRadius="10">
-                    <StackPanel>
-                        <Border Height="3" Background="{StaticResource GdrWarning}" CornerRadius="10,10,0,0" />
-                        <StackPanel Margin="16,14,16,16">
-                            <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource GdrWarning}"
-                                    HorizontalAlignment="Left">
-                                <materialDesign:PackIcon Kind="AccountGroup" Width="20" Height="20" Foreground="White"
-                                                         HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="Lista de Sócios" FontWeight="Bold" Foreground="#0F172A" Margin="0,10,0,0" />
-                            <TextBlock Text="Todos os sócios com número, cartão, contacto e situação das quotas."
-                                       Style="{StaticResource GdrKpiNota}" TextWrapping="Wrap" Margin="0,4,0,14"
-                                       MinHeight="48" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" Content="PDF" Height="30" FontSize="11.5"
-                                        Style="{StaticResource GdrBtn}" Command="{Binding GerarCommand}"
-                                        CommandParameter="ListaSocios|pdf" />
-                                <Button Grid.Column="2" Content="Excel" Height="30" FontSize="11.5"
-                                        Style="{StaticResource GdrBtnSuccess}" Command="{Binding GerarCommand}"
-                                        CommandParameter="ListaSocios|xlsx" />
-                            </Grid>
-                        </StackPanel>
-                    </StackPanel>
-                </materialDesign:Card>
-
-                <!-- Sócios em dívida -->
-                <materialDesign:Card Grid.Column="2" UniformCornerRadius="10">
-                    <StackPanel>
-                        <Border Height="3" Background="{StaticResource GdrPrimary}" CornerRadius="10,10,0,0" />
-                        <StackPanel Margin="16,14,16,16">
-                            <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource GdrPrimary}"
-                                    HorizontalAlignment="Left">
-                                <materialDesign:PackIcon Kind="CurrencyEur" Width="20" Height="20" Foreground="White"
-                                                         HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="Sócios em Dívida" FontWeight="Bold" Foreground="#0F172A" Margin="0,10,0,0" />
-                            <TextBlock Text="Quem tem quotas por pagar, com contactos, para avisos e cobranças."
-                                       Style="{StaticResource GdrKpiNota}" TextWrapping="Wrap" Margin="0,4,0,14"
-                                       MinHeight="48" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" Content="PDF" Height="30" FontSize="11.5"
-                                        Style="{StaticResource GdrBtn}" Command="{Binding GerarCommand}"
-                                        CommandParameter="SociosEmDivida|pdf" />
-                                <Button Grid.Column="2" Content="Excel" Height="30" FontSize="11.5"
-                                        Style="{StaticResource GdrBtnSuccess}" Command="{Binding GerarCommand}"
-                                        CommandParameter="SociosEmDivida|xlsx" />
-                            </Grid>
-                        </StackPanel>
-                    </StackPanel>
-                </materialDesign:Card>
-
-                <!-- Mapa de caixa -->
-                <materialDesign:Card Grid.Column="4" UniformCornerRadius="10">
-                    <StackPanel>
-                        <Border Height="3" Background="{StaticResource GdrSuccessBar}" CornerRadius="10,10,0,0" />
-                        <StackPanel Margin="16,14,16,16">
-                            <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource GdrSuccessBar}"
-                                    HorizontalAlignment="Left">
-                                <materialDesign:PackIcon Kind="TableLarge" Width="20" Height="20" Foreground="White"
-                                                         HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="Mapa de Caixa" FontWeight="Bold" Foreground="#0F172A" Margin="0,10,0,0" />
-                            <TextBlock Text="Movimentos da conta no período, com saldo anterior e saldo corrido."
-                                       Style="{StaticResource GdrKpiNota}" TextWrapping="Wrap" Margin="0,4,0,14"
-                                       MinHeight="48" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" Content="PDF" Height="30" FontSize="11.5"
-                                        Style="{StaticResource GdrBtn}" Command="{Binding GerarCommand}"
-                                        CommandParameter="MapaCaixa|pdf" />
-                                <Button Grid.Column="2" Content="Excel" Height="30" FontSize="11.5"
-                                        Style="{StaticResource GdrBtnSuccess}" Command="{Binding GerarCommand}"
-                                        CommandParameter="MapaCaixa|xlsx" />
-                            </Grid>
-                        </StackPanel>
-                    </StackPanel>
-                </materialDesign:Card>
-
-                <!-- Despesas por capa -->
-                <materialDesign:Card Grid.Column="6" UniformCornerRadius="10">
-                    <StackPanel>
-                        <Border Height="3" Background="{StaticResource GdrDanger}" CornerRadius="10,10,0,0" />
-                        <StackPanel Margin="16,14,16,16">
-                            <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource GdrDanger}"
-                                    HorizontalAlignment="Left">
-                                <materialDesign:PackIcon Kind="ReceiptTextOutline" Width="20" Height="20"
-                                                         Foreground="White" HorizontalAlignment="Center"
-                                                         VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="Despesas por Capa" FontWeight="Bold" Foreground="#0F172A" Margin="0,10,0,0" />
-                            <TextBlock Text="Faturas por capa e número, para conferir o arquivo físico."
-                                       Style="{StaticResource GdrKpiNota}" TextWrapping="Wrap" Margin="0,4,0,14"
-                                       MinHeight="48" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="8" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Button Grid.Column="0" Content="PDF" Height="30" FontSize="11.5"
-                                        Style="{StaticResource GdrBtn}" Command="{Binding GerarCommand}"
-                                        CommandParameter="DespesasPorCapa|pdf" />
-                                <Button Grid.Column="2" Content="Excel" Height="30" FontSize="11.5"
-                                        Style="{StaticResource GdrBtnSuccess}" Command="{Binding GerarCommand}"
-                                        CommandParameter="DespesasPorCapa|xlsx" />
-                            </Grid>
-                        </StackPanel>
-                    </StackPanel>
-                </materialDesign:Card>
-            </Grid>
+            <ItemsControl ItemsSource="{Binding Cartoes}" Margin="0,16,0,24">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <materialDesign:Card Width="270" Margin="0,0,16,16" UniformCornerRadius="10">
+                            <StackPanel>
+                                <Border Height="3" Background="{Binding Cor}" CornerRadius="10,10,0,0" />
+                                <StackPanel Margin="16,14,16,16">
+                                    <Border Width="36" Height="36" CornerRadius="8" Background="{Binding Cor}"
+                                            HorizontalAlignment="Left">
+                                        <materialDesign:PackIcon Kind="{Binding Icone}" Width="20" Height="20"
+                                                                 Foreground="White" HorizontalAlignment="Center"
+                                                                 VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="{Binding Titulo}" FontWeight="Bold" Foreground="#0F172A"
+                                               Margin="0,10,0,0" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Descricao}" Style="{StaticResource GdrKpiNota}"
+                                               TextWrapping="Wrap" Margin="0,4,0,14" MinHeight="48" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0" Content="PDF" Height="30" FontSize="11.5"
+                                                Style="{StaticResource GdrBtn}"
+                                                Command="{Binding DataContext.GerarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding ParametroPdf}" />
+                                        <Button Grid.Column="2" Content="Excel" Height="30" FontSize="11.5"
+                                                Style="{StaticResource GdrBtnSuccess}"
+                                                Command="{Binding DataContext.GerarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding ParametroExcel}" />
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </materialDesign:Card>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

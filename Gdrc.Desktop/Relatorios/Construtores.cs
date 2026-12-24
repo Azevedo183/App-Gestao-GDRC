@@ -1,7 +1,7 @@
 ﻿using Gdrc.Core;
 using Gdrc.Data;
 using Microsoft.EntityFrameworkCore;
-
+using Gdrc.Desktop.ViewModels;
 namespace Gdrc.Desktop.Relatorios;
 
 public static class Construtores
@@ -73,10 +73,15 @@ public static class Construtores
         return r;
     }
 
-    public static RelatorioTabela MapaCaixa(GdrcDbContext db, int contaId, DateOnly de, DateOnly ate)
+    public static RelatorioTabela MapaCaixa(GdrcDbContext db, int contaId, DateOnly de, DateOnly ate,
+        bool incluirQuotas = true)
     {
         var conta = db.Contas.AsNoTracking().First(c => c.Id == contaId);
-        var todos = db.Movimentos.AsNoTracking().Where(m => m.ContaId == contaId).ToList();
+        var todos = db.Movimentos.AsNoTracking()
+            .Where(m => m.ContaId == contaId)
+            .ToList()
+            .Where(m => incluirQuotas || m.Tipo != TipoMovimento.Quota)
+            .ToList();
 
         var saldoAnterior = conta.SaldoInicial + todos.Where(m => m.Data < de).Sum(m => m.Valor);
         var periodo = todos
@@ -86,12 +91,14 @@ public static class Construtores
 
         var r = new RelatorioTabela
         {
-            Titulo = $"Mapa de caixa — {conta.Nome}",
-            Subtitulo = $"{de:dd/MM/yyyy} a {ate:dd/MM/yyyy} · {periodo.Count} movimentos",
+            Titulo = incluirQuotas ? $"Mapa de caixa — {conta.Nome}" : $"Livro de caixa (sem quotas) — {conta.Nome}",
+            Subtitulo = $"{de:dd/MM/yyyy} a {ate:dd/MM/yyyy} · {periodo.Count} movimentos" +
+                        (incluirQuotas ? "" : " · as quotas têm livro próprio e não estão incluídas"),
             Colunas =
             {
                 new("Data", 1f), new("Tipo", 1.2f), new("Descrição", 4f),
-                new("Entrada", 1.1f, true), new("Saída", 1.1f, true), new("Saldo", 1.1f, true)
+                new("Entrada", 1.1f, true), new("Saída", 1.1f, true),
+                new(incluirQuotas ? "Saldo" : "Saldo s/ quotas", 1.2f, true)
             }
         };
 
@@ -120,6 +127,68 @@ public static class Construtores
         return r;
     }
 
+    public static RelatorioTabela ListaSimplesSocios(GdrcDbContext db)
+    {
+        var posicoes = ConsultasSocios.Posicoes(db, DateTime.Today.Year);
+
+        var r = new RelatorioTabela
+        {
+            Titulo = "Lista de sócios (resumo)",
+            Subtitulo = $"{posicoes.Count} sócios · situação a {DateTime.Today:dd/MM/yyyy}",
+            Colunas = { new("Nº", 0.6f), new("Nome", 4f), new("Estado", 1f), new("Cartão", 1f), new("Situação", 1.2f) }
+        };
+
+        foreach (var p in posicoes)
+            r.Linhas.Add(new object?[]
+            {
+                p.Socio.Numero, p.Socio.Nome,
+                p.Socio.Estado == EstadoSocio.Ativo ? "Ativo" : "Inativo",
+                p.Socio.Cartao == EstadoCartao.Entregue ? "Entregue" : "Pendente",
+                Textos.Situacao(p.Posicao.Situacao)   // Em dia, Adiantado, Em dívida ou —
+            });
+        return r;
+    }
+
+    public static RelatorioTabela LivroQuotas(GdrcDbContext db, DateOnly de, DateOnly ate)
+    {
+        var pagamentos = db.Movimentos.AsNoTracking()
+            .Include(m => m.Socio).Include(m => m.Conta)
+            .Where(m => m.Tipo == TipoMovimento.Quota)
+            .ToList()
+            .Where(m => m.Data >= de && m.Data <= ate)
+            .OrderBy(m => m.Data).ThenBy(m => m.Id)
+            .ToList();
+
+        var r = new RelatorioTabela
+        {
+            Titulo = "Livro de quotas",
+            Subtitulo = $"{de:dd/MM/yyyy} a {ate:dd/MM/yyyy} · {pagamentos.Count} pagamentos",
+            Colunas =
+            {
+                new("Data", 1f), new("Nº", 0.6f), new("Nome do sócio", 3.5f), new("Ano", 1.1f),
+                new("Forma", 1.1f), new("Conta", 1.4f), new("Valor", 1f, true)
+            }
+        };
+
+        foreach (var m in pagamentos)
+            r.Linhas.Add(new object?[]
+            {
+                m.Data, m.Socio?.Numero, m.Socio?.Nome ?? "",
+                m.AnoQuota?.ToString() ?? "Adiantamento", NomeMeio(m.Meio), m.Conta.Nome, m.Valor
+            });
+
+        r.Totais = new object?[] { "", "", "Total", "", "", "", pagamentos.Sum(m => m.Valor) };
+        return r;
+    }
+
+    private static string NomeMeio(MeioPagamento? meio) => meio switch
+    {
+        MeioPagamento.Dinheiro => "Dinheiro",
+        MeioPagamento.MbWay => "MB WAY",
+        MeioPagamento.Transferencia => "Transferência",
+        MeioPagamento.Outro => "Outro",
+        _ => "—"
+    };
     public static RelatorioTabela DespesasPorCapa(GdrcDbContext db, CapaArquivo? capa, DateOnly de, DateOnly ate)
     {
         var despesas = db.Movimentos.AsNoTracking()
