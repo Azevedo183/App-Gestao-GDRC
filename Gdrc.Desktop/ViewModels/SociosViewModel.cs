@@ -89,7 +89,7 @@ public partial class SociosViewModel : ObservableObject
         var linhas = _todos
             .Where(p => !ApenasAtivos || p.Socio.Estado == EstadoSocio.Ativo)
             .Where(p => !ComDivida || p.Posicao.Situacao == SituacaoQuotas.EmDivida)
-            .Where(p => !SemCartao || p.Socio.Cartao == EstadoCartao.Pendente)
+            .Where(p => !SemCartao || (p.Socio.Estado == EstadoSocio.Ativo && p.Socio.Cartao == EstadoCartao.Pendente))
             .Where(p => termo == "" ||
                         Textos.Normalizar(p.Socio.Nome).Contains(termo) ||
                         p.Socio.Numero.ToString() == termo)
@@ -101,21 +101,25 @@ public partial class SociosViewModel : ObservableObject
         Contagem = $"A mostrar {linhas.Count} de {_todos.Count} sócios";
     }
 
-    private static SocioLinha ParaLinha(SocioPosicao p) => new(
-        p.Socio.Id, p.Socio.Numero, p.Socio.Nome,
-        p.Socio.Estado == EstadoSocio.Ativo ? "Ativo" : "Inativo",
-        p.Socio.Cartao == EstadoCartao.Entregue ? "Entregue" : "Pendente",
-        p.Posicao.Devido, p.Posicao.Pago, p.Posicao.Divida, Textos.Situacao(p.Posicao.Situacao),
-        p.Socio.Estado == EstadoSocio.Ativo ? "active" : "neutral",
-        p.Socio.Cartao == EstadoCartao.Entregue ? "ok" : "pending",
-        p.Posicao.Situacao switch
-        {
-            SituacaoQuotas.EmDivida => "debt",
-            SituacaoQuotas.Credito => "active",
-            SituacaoQuotas.EmDia => "ok",
-            _ => "neutral"
-        });
+    private static SocioLinha ParaLinha(SocioPosicao p)
+    {
+        var ativo = p.Socio.Estado == EstadoSocio.Ativo;
 
+        return new SocioLinha(
+            p.Socio.Id, p.Socio.Numero, p.Socio.Nome,
+            ativo ? "Ativo" : "Inativo",
+            !ativo ? "—" : p.Socio.Cartao == EstadoCartao.Entregue ? "Entregue" : "Pendente",
+            p.Posicao.Devido, p.Posicao.Pago, p.Posicao.Divida, Textos.Situacao(p.Posicao.Situacao),
+            ativo ? "active" : "neutral",
+            !ativo ? "neutral" : p.Socio.Cartao == EstadoCartao.Entregue ? "ok" : "pending",
+            p.Posicao.Situacao switch
+            {
+                SituacaoQuotas.EmDivida => "debt",
+                SituacaoQuotas.Credito => "active",
+                SituacaoQuotas.EmDia => "ok",
+                _ => "neutral"
+            });
+    }
     private async Task MostrarEAtualizarAsync(IFormularioDialogo form)
     {
         if (await Dialogos.MostrarAsync(form)) Carregar();
@@ -172,13 +176,16 @@ public partial class SociosViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    private static bool PodeAlternarCartao(SocioLinha? linha) => linha?.Estado == "Ativo";
+
+    [RelayCommand(CanExecute = nameof(PodeAlternarCartao))]
     private void AlternarCartao(SocioLinha? linha)
     {
-        if (linha is null) return;
+        if (!PodeAlternarCartao(linha)) return;
+
         using (var db = App.AbrirDb())
         {
-            var s = db.Socios.First(x => x.Id == linha.Id);
+            var s = db.Socios.First(x => x.Id == linha!.Id);
             s.Cartao = s.Cartao == EstadoCartao.Entregue ? EstadoCartao.Pendente : EstadoCartao.Entregue;
             db.SaveChanges();
         }

@@ -33,6 +33,7 @@ public partial class FichaSocioViewModel : ObservableObject
     [ObservableProperty] private string _situacao = "";
     [ObservableProperty] private bool _emDivida;
     [ObservableProperty] private string _aviso = "";
+    [ObservableProperty] private bool _podeAlterarCartao;
 
     public ObservableCollection<PagamentoFicha> Pagamentos { get; } = new();
 
@@ -57,8 +58,10 @@ public partial class FichaSocioViewModel : ObservableObject
         Email = Ou(s.Email);
         Morada = Ou(s.Morada);
         Observacoes = Ou(s.Observacoes);
-        CartaoTexto = s.Cartao == EstadoCartao.Entregue ? "Entregue" : "Pendente";
-        CartaoPill = s.Cartao == EstadoCartao.Entregue ? "ok" : "pending";
+        var ativo = s.Estado == EstadoSocio.Ativo;
+        PodeAlterarCartao = ativo;
+        CartaoTexto = !ativo ? "—" : s.Cartao == EstadoCartao.Entregue ? "Entregue" : "Pendente";
+        CartaoPill = !ativo ? "neutral" : s.Cartao == EstadoCartao.Entregue ? "ok" : "pending";
 
         Pagamentos.Clear();
         var movimentos = db.Movimentos.AsNoTracking().Include(m => m.Conta)
@@ -96,6 +99,7 @@ public partial class FichaSocioViewModel : ObservableObject
     [RelayCommand]
     private void AlternarCartao()
     {
+        if (!PodeAlterarCartao) return;
         using (var db = App.AbrirDb())
         {
             var s = db.Socios.First(x => x.Id == _id);

@@ -12,7 +12,9 @@ public static class Construtores
         s.Estado == EstadoSocio.Ativo ? new("Ativo", "active") : new("Inativo", "neutral");
 
     private static Balao BalaoCartao(Socio s) =>
-        s.Cartao == EstadoCartao.Entregue ? new("Entregue", "ok") : new("Pendente", "pending");
+        s.Estado != EstadoSocio.Ativo ? new("—", "neutral")
+        : s.Cartao == EstadoCartao.Entregue ? new("Entregue", "ok")
+        : new("Pendente", "pending");
 
     private static Balao BalaoSituacao(PosicaoQuotas p) => p.Situacao switch
     {

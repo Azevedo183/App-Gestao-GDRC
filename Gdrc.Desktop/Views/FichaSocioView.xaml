@@ -86,6 +86,8 @@
                             <ContentControl Style="{StaticResource GdrPill}" Tag="{Binding CartaoPill}"
                                             Content="{Binding CartaoTexto}" />
                             <Button Grid.Column="1" Content="Alterar" Style="{StaticResource GdrBtnSm}"
+                                    IsEnabled="{Binding PodeAlterarCartao}"
+                                    ToolTip="Só os sócios ativos têm cartão"
                                     Command="{Binding AlternarCartaoCommand}" />
                         </Grid>
                     </StackPanel>

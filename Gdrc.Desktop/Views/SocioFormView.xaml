@@ -39,7 +39,8 @@
                     BorderBrush="#E2E8F0" BorderThickness="1">
                 <WrapPanel>
                     <CheckBox Content="Sócio ativo" IsChecked="{Binding Ativo}" Margin="0,0,28,0" />
-                    <CheckBox Content="Cartão físico entregue" IsChecked="{Binding CartaoEntregue}" />
+                    <CheckBox Content="Cartão físico entregue" IsChecked="{Binding CartaoEntregue}"
+                              IsEnabled="{Binding Ativo}" />
                 </WrapPanel>
             </Border>
 
