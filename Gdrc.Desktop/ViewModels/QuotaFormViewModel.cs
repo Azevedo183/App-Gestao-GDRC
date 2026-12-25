@@ -65,11 +65,11 @@ public partial class QuotaFormViewModel : ObservableObject, IFormularioDialogo
         }
 
         Resultados.Clear();
-        var termo = Textos.Normalizar(value.Trim());
-        if (termo != "")
+        var pesquisa = value.Trim();
+        if (pesquisa != "")
         {
             var encontrados = _socios
-                .Where(s => Textos.Normalizar(s.Nome).Contains(termo) || s.Numero.ToString() == termo)
+                .Where(s => Textos.Corresponde(s.Nome, pesquisa) || s.Numero.ToString() == pesquisa)
                 .Take(8);
             foreach (var s in encontrados) Resultados.Add(s);
         }

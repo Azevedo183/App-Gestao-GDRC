@@ -167,7 +167,7 @@ public partial class TesourariaCentralViewModel : ObservableObject
         var linhas = _todos
             .Where(m => tipo == TodosTipos || m.Tipo == tipo)
             .Where(m => conta == TodasContas || m.Conta.Contains(conta))
-            .Where(m => termo == "" || Textos.Normalizar($"{m.Descricao} {m.Tipo} {m.Conta}").Contains(termo))
+            .Where(m => Textos.Corresponde($"{m.Descricao} {m.Tipo} {m.Conta}", Pesquisa ?? ""))
             .Take(300)
             .ToList();
 

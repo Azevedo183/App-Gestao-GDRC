@@ -53,6 +53,17 @@ public static class Textos
             .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
             .ToArray()).ToLowerInvariant();
 
+    /// <summary>
+    /// Verdadeiro se TODAS as palavras da pesquisa aparecem no texto, em qualquer ordem
+    /// (sem distinguir maiúsculas nem acentos).
+    public static bool Corresponde(string texto, string pesquisa)
+    {
+        var alvo = Normalizar(texto);
+        return Normalizar(pesquisa)
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .All(palavra => alvo.Contains(palavra));
+    }
+
 }
 
 public record ContaOpcao(int Id, string Nome);

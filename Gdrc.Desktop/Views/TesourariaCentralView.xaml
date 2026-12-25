@@ -17,20 +17,33 @@
                                Style="{StaticResource GdrSubtituloPagina}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource GdrBtnSuccess}" Command="{Binding NovaReceitaCommand}">
+                    <Button Style="{StaticResource GdrBtnWarning}" Command="{Binding RegistarDespesaCommand}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" />
-                            <TextBlock Text="Nova Receita" Margin="6,0,0,0" />
+                            <TextBlock Text="Despesa" Margin="6,0,0,0" />
                         </StackPanel>
                     </Button>
-                    <Button Margin="10,0,0,0" Style="{StaticResource GdrBtn}" Command="{Binding TransferenciaCommand}">
+                    <Button Margin="10,0,0,0" Style="{StaticResource GdrBtnSuccess}"
+                            Command="{Binding NovaReceitaCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" />
+                            <TextBlock Text="Receita" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                    <Button Margin="10,0,0,0" Style="{StaticResource GdrBtn}"
+                            Command="{Binding TransferenciaCommand}">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="SwapHorizontal" VerticalAlignment="Center" />
                             <TextBlock Text="Transferência" Margin="6,0,0,0" />
                         </StackPanel>
                     </Button>
-                    <Button Margin="10,0,0,0" Content="Fechar Caixa do Bar" Style="{StaticResource GdrBtnDanger}"
-                            Command="{Binding FecharBarCommand}" />
+                    <Button Margin="10,0,0,0" Style="{StaticResource GdrBtnDanger}"
+                            Command="{Binding FecharBarCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="CashRegister" VerticalAlignment="Center" />
+                            <TextBlock Text="Fecho de Bar" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
 
@@ -141,74 +154,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-
-            <!-- Ações rápidas -->
-            <TextBlock Text="Ações rápidas de caixa" Margin="0,10,0,10" FontSize="13" FontWeight="Bold"
-                       Foreground="#334155" />
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <materialDesign:Card Grid.Column="0" UniformCornerRadius="10">
-                    <StackPanel>
-                        <Border Height="3" Background="{StaticResource GdrDanger}" CornerRadius="10,10,0,0" />
-                        <StackPanel Margin="16,12,16,16">
-                            <TextBlock Text="Fecho de Bar" FontWeight="Bold" Foreground="#0F172A" />
-                            <TextBlock Text="Registar o fecho diário de caixa do bar." Style="{StaticResource GdrKpiNota}"
-                                       TextWrapping="Wrap" Margin="0,2,0,12" MinHeight="32" />
-                            <Button Content="Efetuar Fecho" Style="{StaticResource GdrBtnOutline}"
-                                    Command="{Binding FecharBarCommand}" />
-                        </StackPanel>
-                    </StackPanel>
-                </materialDesign:Card>
-
-                <materialDesign:Card Grid.Column="2" UniformCornerRadius="10">
-                    <StackPanel>
-                        <Border Height="3" Background="{StaticResource GdrWarning}" CornerRadius="10,10,0,0" />
-                        <StackPanel Margin="16,12,16,16">
-                            <TextBlock Text="Registar Despesa" FontWeight="Bold" Foreground="#0F172A" />
-                            <TextBlock Text="Faturas, compras a fornecedores e despesas." Style="{StaticResource GdrKpiNota}"
-                                       TextWrapping="Wrap" Margin="0,2,0,12" MinHeight="32" />
-                            <Button Content="Registar Despesa" Style="{StaticResource GdrBtnOutline}"
-                                    Command="{Binding RegistarDespesaCommand}" />
-                        </StackPanel>
-                    </StackPanel>
-                </materialDesign:Card>
-
-                <materialDesign:Card Grid.Column="4" UniformCornerRadius="10">
-                    <StackPanel>
-                        <Border Height="3" Background="{StaticResource GdrSuccessBar}" CornerRadius="10,10,0,0" />
-                        <StackPanel Margin="16,12,16,16">
-                            <TextBlock Text="Registar Receita" FontWeight="Bold" Foreground="#0F172A" />
-                            <TextBlock Text="Donativos, sorteios, patrocínios e entradas." Style="{StaticResource GdrKpiNota}"
-                                       TextWrapping="Wrap" Margin="0,2,0,12" MinHeight="32" />
-                            <Button Content="Nova Receita" Style="{StaticResource GdrBtnOutline}"
-                                    Command="{Binding NovaReceitaCommand}" />
-                        </StackPanel>
-                    </StackPanel>
-                </materialDesign:Card>
-
-                <materialDesign:Card Grid.Column="6" UniformCornerRadius="10">
-                    <StackPanel>
-                        <Border Height="3" Background="{StaticResource GdrPrimary}" CornerRadius="10,10,0,0" />
-                        <StackPanel Margin="16,12,16,16">
-                            <TextBlock Text="Transferência" FontWeight="Bold" Foreground="#0F172A" />
-                            <TextBlock Text="Movimentar saldos entre contas do clube." Style="{StaticResource GdrKpiNota}"
-                                       TextWrapping="Wrap" Margin="0,2,0,12" MinHeight="32" />
-                            <Button Content="Transferir" Style="{StaticResource GdrBtnOutline}"
-                                    Command="{Binding TransferenciaCommand}" />
-                        </StackPanel>
-                    </StackPanel>
-                </materialDesign:Card>
-            </Grid>
-
+            
             <!-- Movimentos + gráfico -->
             <Grid Margin="0,16,0,0">
                 <Grid.ColumnDefinitions>

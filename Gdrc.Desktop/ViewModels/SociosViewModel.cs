@@ -84,15 +84,15 @@ public partial class SociosViewModel : ObservableObject
     private void Filtrar()
     {
         Socios.Clear();
-        var termo = Textos.Normalizar(Pesquisa.Trim());
+        var pesquisa = Textos.Normalizar(Pesquisa.Trim());
 
         var linhas = _todos
             .Where(p => !ApenasAtivos || p.Socio.Estado == EstadoSocio.Ativo)
             .Where(p => !ComDivida || p.Posicao.Situacao == SituacaoQuotas.EmDivida)
             .Where(p => !SemCartao || (p.Socio.Estado == EstadoSocio.Ativo && p.Socio.Cartao == EstadoCartao.Pendente))
-            .Where(p => termo == "" ||
-                        Textos.Normalizar(p.Socio.Nome).Contains(termo) ||
-                        p.Socio.Numero.ToString() == termo)
+                       .Where(p => pesquisa == "" ||
+                        Textos.Corresponde(p.Socio.Nome, pesquisa) ||
+                        p.Socio.Numero.ToString() == pesquisa)
             .ToList();
 
         foreach (var p in linhas) Socios.Add(ParaLinha(p));
