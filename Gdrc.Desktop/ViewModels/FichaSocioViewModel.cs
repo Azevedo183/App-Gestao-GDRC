@@ -22,6 +22,7 @@ public partial class FichaSocioViewModel : ObservableObject
     [ObservableProperty] private string _morada = "";
     [ObservableProperty] private string _observacoes = "";
     [ObservableProperty] private string _cartaoTexto = "";
+    [ObservableProperty] private string _modalidade = "—";
 
     [ObservableProperty] private string _estadoPill = "neutral";
     [ObservableProperty] private string _cartaoPill = "neutral";
@@ -75,7 +76,11 @@ public partial class FichaSocioViewModel : ObservableObject
 
         try
         {
-            var p = ConsultasSocios.Posicoes(db, DateTime.Today.Year).First(x => x.Socio.Id == _id).Posicao;
+            var pos = ConsultasSocios.Posicoes(db, DateTime.Today.Year).First(x => x.Socio.Id == _id);
+            var p = pos.Posicao;
+            Modalidade = pos.Modalidade == ModalidadePagamento.Mensal
+                ? $"Mensal ({ConsultasSocios.ValorMensal(db, DateTime.Today.Year):C2} por mês)"
+                : "Anual";
             Devido = p.Devido.ToString("C2");
             Pago = p.Pago.ToString("C2");
             Divida = p.Divida.ToString("C2");

@@ -219,6 +219,14 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
+                            <DataGridTemplateColumn Header="Modalidade" Width="105" SortMemberPath="Modalidade">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ContentControl Style="{StaticResource GdrPill}"
+                                                        Tag="{Binding ModalidadePill}" Content="{Binding Modalidade}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTemplateColumn Header="Cartão" Width="105" SortMemberPath="Cartao">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>

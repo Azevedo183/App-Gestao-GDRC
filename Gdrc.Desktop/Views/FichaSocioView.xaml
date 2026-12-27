@@ -46,7 +46,8 @@
                         <TextBlock Text="SITUAÇÃO" Style="{StaticResource GdrKpiTitulo}" />
                         <ContentControl Style="{StaticResource GdrPill}" Tag="{Binding SituacaoPill}"
                                         Content="{Binding Situacao}" Margin="0,4,0,12" />
-
+                        <TextBlock Text="MODALIDADE" Style="{StaticResource GdrKpiTitulo}" />
+                        <TextBlock Text="{Binding Modalidade}" Margin="0,2,0,12" />
                         <Grid Margin="0,0,0,14">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />

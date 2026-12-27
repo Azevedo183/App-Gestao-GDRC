@@ -16,15 +16,29 @@ public class Socio
     public string? Email { get; set; }
     public string? Morada { get; set; }
     public string? Observacoes { get; set; }
+    public List<ModalidadeSocio> Modalidades { get; set; } = new();
 
     public List<Movimento> Pagamentos { get; set; } = new();
 }
 
 /// <summary>Valor da quota por ano (é o que vais editar em Definições).</summary>
+/// <summary>Valores da quota de um ano (é o que se edita em Configurações).</summary>
 public class QuotaAnual
 {
     public int Ano { get; set; }
-    public decimal Valor { get; set; }
+    public decimal Valor { get; set; }          // quota anual
+    public decimal ValorMensal { get; set; }    // quota mensal (0 = não definida: usa-se o anual a dividir por 12)
+    public int MesInicio { get; set; } = 1;     // 1.º mês em que a quota mensal deste ano começa a contar (1 a 12)
+}
+
+/// <summary>"A partir do ano X, o sócio paga desta forma." Vale até haver outro registo mais recente.</summary>
+public class ModalidadeSocio
+{
+    public int Id { get; set; }
+    public int SocioId { get; set; }
+    public Socio Socio { get; set; } = null!;
+    public int AnoInicio { get; set; }
+    public ModalidadePagamento Modalidade { get; set; }
 }
 
 public class Conta

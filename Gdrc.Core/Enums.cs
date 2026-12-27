@@ -13,3 +13,5 @@ public enum MeioPagamento { Dinheiro, MbWay, Transferencia, Outro }
 public enum CapaArquivo { Grupo, Bar }
 
 public enum EstadoCartao { Pendente = 0, Entregue = 1 }
+
+public enum ModalidadePagamento { Anual = 0, Mensal = 1 }

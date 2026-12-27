@@ -15,7 +15,7 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224231050_NumeroRecibo";
+    public override string LastMigrationId => "20261227221527_Modalidade";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -59,6 +59,30 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Fornecedores");
+            });
+
+        modelBuilder.Entity("Gdrc.Core.ModalidadeSocio", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("AnoInicio")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Modalidade")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("SocioId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SocioId", "AnoInicio")
+                    .IsUnique();
+
+                b.ToTable("ModalidadesSocio");
             });
 
         modelBuilder.Entity("Gdrc.Core.Movimento", b =>
@@ -146,7 +170,15 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Ano")
                     .HasColumnType("INTEGER");
 
+                b.Property<int>("MesInicio")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(1);
+
                 b.Property<long>("Valor")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("ValorMensal")
                     .HasColumnType("INTEGER");
 
                 b.HasKey("Ano");
@@ -201,6 +233,17 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Socios");
             });
 
+        modelBuilder.Entity("Gdrc.Core.ModalidadeSocio", b =>
+            {
+                b.HasOne("Gdrc.Core.Socio", "Socio")
+                    .WithMany("Modalidades")
+                    .HasForeignKey("SocioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Socio");
+            });
+
         modelBuilder.Entity("Gdrc.Core.Movimento", b =>
             {
                 b.HasOne("Gdrc.Core.Conta", "Conta")
@@ -233,6 +276,8 @@ partial class GdrcDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Gdrc.Core.Socio", b =>
             {
+                b.Navigation("Modalidades");
+
                 b.Navigation("Pagamentos");
             });
 #pragma warning restore 612, 618

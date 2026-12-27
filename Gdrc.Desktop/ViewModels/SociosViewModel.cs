@@ -11,8 +11,11 @@ namespace Gdrc.Desktop.ViewModels;
 
 public record SocioLinha(int Id, int Numero, string Nome, string Estado, string Cartao,
     decimal Devido, decimal Pago, decimal Divida, string Situacao,
-    string EstadoPill = "neutral", string CartaoPill = "neutral", string SituacaoPill = "neutral");
-
+    string EstadoPill = "neutral", string CartaoPill = "neutral", string SituacaoPill = "neutral",
+    string Modalidade = "Anual")
+{
+    public string ModalidadePill => Modalidade == "Mensal" ? "active" : "neutral";
+}
 public partial class SociosViewModel : ObservableObject
 {
     private readonly Action<string> _navegar;
@@ -118,7 +121,8 @@ public partial class SociosViewModel : ObservableObject
                 SituacaoQuotas.Credito => "active",
                 SituacaoQuotas.EmDia => "ok",
                 _ => "neutral"
-            });
+            },
+            p.Modalidade == ModalidadePagamento.Mensal ? "Mensal" : "Anual");
     }
     private async Task MostrarEAtualizarAsync(IFormularioDialogo form)
     {

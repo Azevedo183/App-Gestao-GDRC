@@ -13,6 +13,7 @@ public class GdrcDbContext : DbContext
     public DbSet<Conta> Contas => Set<Conta>();
     public DbSet<Fornecedor> Fornecedores => Set<Fornecedor>();
     public DbSet<Movimento> Movimentos => Set<Movimento>();
+    public DbSet<ModalidadeSocio> ModalidadesSocio => Set<ModalidadeSocio>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -28,6 +29,15 @@ public class GdrcDbContext : DbContext
         {
             e.HasKey(x => x.Ano);
             e.Property(x => x.Ano).ValueGeneratedNever();
+            e.Property(x => x.MesInicio).HasDefaultValue(1);
+        });
+
+        b.Entity<ModalidadeSocio>(e =>
+        {
+            e.Property(x => x.Modalidade).HasConversion<string>();
+            e.HasIndex(x => new { x.SocioId, x.AnoInicio }).IsUnique();   // um registo por sócio e ano
+            e.HasOne(x => x.Socio).WithMany(s => s.Modalidades)
+                .HasForeignKey(x => x.SocioId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<Conta>(e => e.HasIndex(x => x.Nome).IsUnique());

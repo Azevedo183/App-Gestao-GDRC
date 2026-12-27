@@ -21,6 +21,12 @@ public partial class SocioFormViewModel : ObservableObject, IFormularioDialogo
     [ObservableProperty] private string _erro = "";
     [ObservableProperty] private bool _cartaoEntregue;
 
+    [ObservableProperty] private ModalidadePagamento _modalidade = ModalidadePagamento.Anual;
+    [ObservableProperty] private string _anoModalidade = DateTime.Today.Year.ToString();
+    [ObservableProperty] private string _historicoModalidade = "";
+
+    public ModalidadePagamento[] Modalidades { get; } = Enum.GetValues<ModalidadePagamento>();
+
     /// <summary>Novo sócio: sugere o número seguinte.</summary>
     public SocioFormViewModel()
     {
@@ -46,6 +52,12 @@ public partial class SocioFormViewModel : ObservableObject, IFormularioDialogo
         Morada = s.Morada ?? "";
         Observacoes = s.Observacoes ?? "";
         CartaoEntregue = s.Cartao == EstadoCartao.Entregue;
+        var mods = db.ModalidadesSocio.AsNoTracking()
+        .Where(x => x.SocioId == id).OrderBy(x => x.AnoInicio).ToList();
+        Modalidade = CalculadoraQuotas.ModalidadeNoAno(mods, DateTime.Today.Year);
+        HistoricoModalidade = mods.Count == 0
+            ? "Sempre anual."
+            : "Histórico: " + string.Join(" → ", mods.Select(x => $"{x.AnoInicio}: {x.Modalidade.ToString().ToLower()}"));
     }
 
     /// <summary>Valida e grava. Devolve false (e preenche Erro) se algo estiver mal.</summary>
@@ -66,6 +78,11 @@ public partial class SocioFormViewModel : ObservableObject, IFormularioDialogo
         if (!int.TryParse(AnoEntrada, out var ano) || ano < 2000 || ano > DateTime.Today.Year + 1)
         {
             Erro = "Ano de entrada inválido.";
+            return false;
+        }
+        if (!int.TryParse(AnoModalidade, out var anoMod) || anoMod < 2000 || anoMod > DateTime.Today.Year + 5)
+        {
+            Erro = "Ano da modalidade inválido.";
             return false;
         }
 
@@ -91,6 +108,18 @@ public partial class SocioFormViewModel : ObservableObject, IFormularioDialogo
 
         if (_id is null) db.Socios.Add(socio);
         db.SaveChanges();
+
+        // Modalidade: só grava se mudar o que já vale a partir desse ano (os anos anteriores ficam como estavam)
+        var mods = db.ModalidadesSocio.Where(x => x.SocioId == socio.Id).ToList();
+        if (CalculadoraQuotas.ModalidadeNoAno(mods, anoMod) != Modalidade)
+        {
+            var existente = mods.FirstOrDefault(x => x.AnoInicio == anoMod);
+            if (existente is null)
+                db.ModalidadesSocio.Add(new ModalidadeSocio { SocioId = socio.Id, AnoInicio = anoMod, Modalidade = Modalidade });
+            else
+                existente.Modalidade = Modalidade;
+            db.SaveChanges();
+        }
         return true;
     }
 

@@ -13,7 +13,12 @@ using Gdrc.Data;
 
 namespace Gdrc.Desktop.ViewModels;
 
-public record QuotaLinha(int Ano, decimal Valor);
+public record QuotaLinha(int Ano, decimal Valor, decimal ValorMensal, int MesInicio)
+{
+    public string MensalTexto => ValorMensal > 0 ? ValorMensal.ToString("C2") : "—";
+    public string InicioTexto => CultureInfo.GetCultureInfo("pt-PT").DateTimeFormat
+        .GetMonthName(Math.Clamp(MesInicio, 1, 12));
+}
 public record ContaLinha(string Nome, decimal SaldoInicial, decimal SaldoAtual, bool Negativo = false);
 
 public partial class DefinicoesViewModel : ObservableObject
@@ -23,6 +28,20 @@ public partial class DefinicoesViewModel : ObservableObject
     [ObservableProperty] private string _novoValor = "";
     [ObservableProperty] private string _erro = "";
     public ObservableCollection<QuotaLinha> Quotas { get; } = new();
+
+    [ObservableProperty] private string _novoValorMensal = "";
+    [ObservableProperty] private string _novoMesInicio = "1";
+    [ObservableProperty] private QuotaLinha? _quotaSelecionada;
+
+    // Clicar numa linha da tabela preenche os campos, para editar esse ano
+    partial void OnQuotaSelecionadaChanged(QuotaLinha? value)
+    {
+        if (value is null) return;
+        NovoAno = value.Ano.ToString();
+        NovoValor = value.Valor.ToString("0.##", CultureInfo.CurrentCulture);
+        NovoValorMensal = value.ValorMensal > 0 ? value.ValorMensal.ToString("0.##", CultureInfo.CurrentCulture) : "";
+        NovoMesInicio = value.MesInicio.ToString();
+    }
 
     // Contas
     [ObservableProperty] private string _novaContaNome = "";
@@ -183,19 +202,7 @@ public partial class DefinicoesViewModel : ObservableObject
         Quotas.Clear();
         using var db = App.AbrirDb();
         foreach (var q in db.QuotasAnuais.AsNoTracking().ToList().OrderByDescending(q => q.Ano))
-            Quotas.Add(new QuotaLinha(q.Ano, q.Valor));
-    }
-
-    private void CarregarContas()
-    {
-        Contas.Clear();
-        using var db = App.AbrirDb();
-        var movimentos = db.Movimentos.AsNoTracking().ToList();
-        foreach (var c in db.Contas.AsNoTracking().ToList().OrderBy(c => c.Nome))
-        {
-            var saldo = c.SaldoInicial + movimentos.Where(m => m.ContaId == c.Id).Sum(m => m.Valor);
-            Contas.Add(new ContaLinha(c.Nome, c.SaldoInicial, saldo, saldo < 0));
-        }
+            Quotas.Add(new QuotaLinha(q.Ano, q.Valor, q.ValorMensal, q.MesInicio));
     }
 
     [RelayCommand]
@@ -209,18 +216,51 @@ public partial class DefinicoesViewModel : ObservableObject
         }
         if (!decimal.TryParse(NovoValor, NumberStyles.Number, CultureInfo.CurrentCulture, out var valor) || valor <= 0)
         {
-            Erro = "Valor inválido (por exemplo 20 ou 12,50).";
+            Erro = "Valor anual inválido (por exemplo 20 ou 12,50).";
+            return;
+        }
+
+        decimal valorMensal = 0;
+        if (!string.IsNullOrWhiteSpace(NovoValorMensal) &&
+            (!decimal.TryParse(NovoValorMensal, NumberStyles.Number, CultureInfo.CurrentCulture, out valorMensal) || valorMensal < 0))
+        {
+            Erro = "Valor mensal inválido (por exemplo 2 ou 2,50).";
+            return;
+        }
+        if (!int.TryParse(NovoMesInicio, out var mesInicio) || mesInicio < 1 || mesInicio > 12)
+        {
+            Erro = "Mês de início inválido (1 a 12).";
             return;
         }
 
         using var db = App.AbrirDb();
         var quota = db.QuotasAnuais.Find(ano);
-        if (quota is null) db.QuotasAnuais.Add(new QuotaAnual { Ano = ano, Valor = valor });
-        else quota.Valor = valor;
+        if (quota is null)
+            db.QuotasAnuais.Add(new QuotaAnual { Ano = ano, Valor = valor, ValorMensal = valorMensal, MesInicio = mesInicio });
+        else
+        {
+            quota.Valor = valor;
+            quota.ValorMensal = valorMensal;
+            quota.MesInicio = mesInicio;
+        }
         db.SaveChanges();
 
         NovoValor = "";
+        NovoValorMensal = "";
+        NovoMesInicio = "1";
         CarregarQuotas();
+    }
+
+    private void CarregarContas()
+    {
+        Contas.Clear();
+        using var db = App.AbrirDb();
+        var movimentos = db.Movimentos.AsNoTracking().ToList();
+        foreach (var c in db.Contas.AsNoTracking().ToList().OrderBy(c => c.Nome))
+        {
+            var saldo = c.SaldoInicial + movimentos.Where(m => m.ContaId == c.Id).Sum(m => m.Valor);
+            Contas.Add(new ContaLinha(c.Nome, c.SaldoInicial, saldo, saldo < 0));
+        }
     }
 
     [RelayCommand]

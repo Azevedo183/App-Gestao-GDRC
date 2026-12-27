@@ -43,7 +43,21 @@
                               IsEnabled="{Binding Ativo}" />
                 </WrapPanel>
             </Border>
-
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Modalidade de pagamento"
+                          ItemsSource="{Binding Modalidades}" SelectedItem="{Binding Modalidade}" />
+                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Vale a partir do ano"
+                         Text="{Binding AnoModalidade}" />
+            </Grid>
+            <TextBlock Margin="2,4,0,0" FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap"
+                       Text="{Binding HistoricoModalidade}" />
             <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
                      materialDesign:HintAssist.Hint="Morada" Text="{Binding Morada}" />
             <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"

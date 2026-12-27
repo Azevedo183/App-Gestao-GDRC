@@ -8,47 +8,59 @@
             <TextBlock Text="Quotas anuais, contas, cópias de segurança, dados e atualizações"
                        Style="{StaticResource GdrSubtituloPagina}" />
 
-            <!-- Quota anual -->
+            <!-- Quotas por ano -->
             <materialDesign:Card Margin="0,20,0,0" Padding="22,18" UniformCornerRadius="10">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.5*" />
+                        <ColumnDefinition Width="1.2*" />
                         <ColumnDefinition Width="24" />
-                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="1.3*" />
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Quota anual" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock Text="Quotas por ano" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
                         <TextBlock TextWrapping="Wrap" Style="{StaticResource GdrKpiNota}" Margin="0,2,0,14"
-                                   Text="Valor da quota a partir de cada ano. Um ano sem valor próprio usa o do último ano definido. Atenção: alterar um ano passado recalcula as dívidas desse ano." />
+                                   Text="Quota anual e, para quem paga por mês, a quota mensal e o mês em que ela começa a contar nesse ano (por exemplo agosto = 8). Um ano sem valor próprio usa o do último ano definido. Clica numa linha da tabela para a editar. Alterar um ano passado recalcula as dívidas desse ano." />
                         <WrapPanel>
-                            <TextBox Width="110" Margin="0,0,12,0"
+                            <TextBox Width="100" Margin="0,0,12,12"
                                      Style="{StaticResource MaterialDesignOutlinedTextBox}"
                                      materialDesign:HintAssist.Hint="Ano"
                                      Text="{Binding NovoAno, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBox Width="140" Margin="0,0,12,0"
+                            <TextBox Width="130" Margin="0,0,12,12"
                                      Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                     materialDesign:HintAssist.Hint="Valor (€)"
+                                     materialDesign:HintAssist.Hint="Anual (€)"
                                      Text="{Binding NovoValor, UpdateSourceTrigger=PropertyChanged}" />
-                            <Button Content="Definir quota" Style="{StaticResource GdrBtn}" VerticalAlignment="Center"
-                                    Command="{Binding DefinirCommand}" />
+                            <TextBox Width="130" Margin="0,0,12,12"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                     materialDesign:HintAssist.Hint="Mensal (€)"
+                                     Text="{Binding NovoValorMensal, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Width="130" Margin="0,0,12,12"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                     materialDesign:HintAssist.Hint="Mês de início (1-12)"
+                                     Text="{Binding NovoMesInicio, UpdateSourceTrigger=PropertyChanged}" />
                         </WrapPanel>
+                        <Button Content="Guardar quota do ano" Style="{StaticResource GdrBtn}"
+                                HorizontalAlignment="Left" Command="{Binding DefinirCommand}" />
                         <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,8,0,0" />
                     </StackPanel>
 
-                    <DataGrid Grid.Column="2" ItemsSource="{Binding Quotas}" Style="{StaticResource GdrDataGrid}"
-                              MaxHeight="220" VerticalAlignment="Top">
+                    <DataGrid Grid.Column="2" ItemsSource="{Binding Quotas}"
+                              SelectedItem="{Binding QuotaSelecionada}"
+                              Style="{StaticResource GdrDataGrid}" MaxHeight="260" VerticalAlignment="Top">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Ano" Width="*" Binding="{Binding Ano}" />
-                            <DataGridTextColumn Header="Valor" Width="*"
+                            <DataGridTextColumn Header="Ano" Width="70" Binding="{Binding Ano}" />
+                            <DataGridTextColumn Header="Anual" Width="*"
                                                 Binding="{Binding Valor, StringFormat={}{0:C2}}"
                                                 HeaderStyle="{StaticResource GdrColHeaderDireita}"
                                                 ElementStyle="{StaticResource GdrCelulaDireita}" />
+                            <DataGridTextColumn Header="Mensal" Width="*" Binding="{Binding MensalTexto}"
+                                                HeaderStyle="{StaticResource GdrColHeaderDireita}"
+                                                ElementStyle="{StaticResource GdrCelulaDireita}" />
+                            <DataGridTextColumn Header="Mensal desde" Width="*" Binding="{Binding InicioTexto}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
             </materialDesign:Card>
-
             <!-- Contas -->
             <materialDesign:Card Margin="0,16,0,0" Padding="22,18" UniformCornerRadius="10">
                 <StackPanel>
