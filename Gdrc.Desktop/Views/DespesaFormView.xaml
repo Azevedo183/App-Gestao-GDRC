@@ -4,7 +4,7 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:v="clr-namespace:Gdrc.Desktop.Views">
-    <v:ModalShell Titulo="Registar despesa"
+    <v:ModalShell Titulo="{Binding Titulo}"
                   Subtitulo="Faturas, compras a fornecedores e pagamentos."
                   Cor="#F59E0B" Largura="680">
         <StackPanel>
@@ -73,7 +73,7 @@
                     </Button.CommandParameter>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="Check" VerticalAlignment="Center" />
-                        <TextBlock Text="Registar despesa" Margin="6,0,0,0" />
+                        <TextBlock Text="{Binding TextoBotao}" Margin="6,0,0,0" />
                     </StackPanel>
                 </Button>
             </StackPanel>

@@ -4,7 +4,7 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:v="clr-namespace:Gdrc.Desktop.Views">
-    <v:ModalShell Titulo="Registar pagamento de quota"
+    <v:ModalShell Titulo="{Binding Titulo}"
                   Subtitulo="Insere o pagamento da quota de um sócio." Cor="#1976D2" Largura="640">
         <StackPanel>
 
@@ -90,7 +90,7 @@
                     </Button.CommandParameter>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="Check" VerticalAlignment="Center" />
-                        <TextBlock Text="Registar pagamento" Margin="6,0,0,0" />
+                        <TextBlock Text="{Binding TextoBotao}" Margin="6,0,0,0" />
                     </StackPanel>
                 </Button>
             </StackPanel>

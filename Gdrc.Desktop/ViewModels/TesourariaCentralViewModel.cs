@@ -238,4 +238,23 @@ public partial class TesourariaCentralViewModel : ObservableObject
         // Receita: pergunta primeiro quem pagou
         await Dialogos.MostrarAsync(new ReciboReceitaFormViewModel(id));
     }
+
+    [RelayCommand]
+    private Task EditarAsync(MovimentoTes? linha)
+    {
+        if (linha is null) return Task.CompletedTask;
+
+        IFormularioDialogo? formulario = linha.Tipo switch
+        {
+            "Quota" => new QuotaFormViewModel(null, linha.Ids[0]),
+            "Receita" => new ReceitaFormViewModel(linha.Ids[0]),
+            "Despesa" => new DespesaFormViewModel(linha.Ids[0]),
+            "Fecho de bar" => new FechoBarFormViewModel(linha.Ids),
+            "Transferência" => new TransferenciaFormViewModel(linha.Ids),
+            _ => null
+        };
+
+        return formulario is null ? Task.CompletedTask : MostrarEAtualizarAsync(formulario);
+    }
+
 }

@@ -4,7 +4,7 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:v="clr-namespace:Gdrc.Desktop.Views">
-    <v:ModalShell Titulo="Fecho de bar"
+    <v:ModalShell Titulo="{Binding Titulo}"
                   Subtitulo="Registo diário da caixa do bar (dinheiro, MB WAY e outros)."
                   Cor="#D32F2F" Largura="620">
         <StackPanel>
@@ -77,7 +77,7 @@
                     </Button.CommandParameter>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="CashRegister" VerticalAlignment="Center" />
-                        <TextBlock Text="Registar fecho de bar" Margin="6,0,0,0" />
+                        <TextBlock Text="{Binding TextoBotao}" Margin="6,0,0,0" />
                     </StackPanel>
                 </Button>
             </StackPanel>

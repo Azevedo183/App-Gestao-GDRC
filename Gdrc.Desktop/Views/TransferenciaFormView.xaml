@@ -4,7 +4,7 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:v="clr-namespace:Gdrc.Desktop.Views">
-    <v:ModalShell Titulo="Transferência entre contas"
+    <v:ModalShell Titulo="{Binding Titulo}"
                   Subtitulo="Move dinheiro de uma conta do clube para outra."
                   Cor="#1976D2" Largura="640">
         <StackPanel>
@@ -78,7 +78,7 @@
                     </Button.CommandParameter>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="SwapHorizontal" VerticalAlignment="Center" />
-                        <TextBlock Text="Efetuar transferência" Margin="6,0,0,0" />
+                        <TextBlock Text="{Binding TextoBotao}" Margin="6,0,0,0" />
                     </StackPanel>
                 </Button>
             </StackPanel>
