@@ -99,4 +99,15 @@ public class CalculadoraQuotasTests
         Assert.Equal(30m, p.Devido);      // 2026: 10 € (mensal) + 2027: 20 € (anual)
         Assert.Equal(26m, p.Divida);
     }
+    [Fact]
+    public void Socio_mensal_inscrito_em_novembro_so_deve_novembro_e_dezembro()
+    {
+        var quotas = new List<QuotaAnual> { new() { Ano = 2026, Valor = 10m, ValorMensal = 2m, MesInicio = 8 } };
+        var mods = new List<ModalidadeSocio> { new() { AnoInicio = 2026, Modalidade = ModalidadePagamento.Mensal } };
+        var socio = new Socio { Nome = "Teste", Estado = EstadoSocio.Ativo, AnoEntrada = 2026, MesEntrada = 11 };
+
+        var p = CalculadoraQuotas.Calcular(socio, quotas, mods, Array.Empty<Movimento>(), new DateOnly(2026, 12, 28));
+
+        Assert.Equal(4m, p.Devido);      // novembro e dezembro: 2 meses x 2 €
+    }
 }

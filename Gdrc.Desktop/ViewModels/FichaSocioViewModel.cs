@@ -52,7 +52,9 @@ public partial class FichaSocioViewModel : ObservableObject
         var s = db.Socios.AsNoTracking().First(x => x.Id == _id);
 
         Nome = s.Nome;
-        Resumo = $"Sócio nº {s.Numero} · entrou em {s.AnoEntrada}";
+        Resumo = s.DataInscricao is DateOnly d
+        ? $"Sócio nº {s.Numero} · inscrito em {d:dd/MM/yyyy}"
+        : $"Sócio nº {s.Numero} · entrou em {s.AnoEntrada}";
         Estado = s.Estado == EstadoSocio.Ativo ? "Ativo" : "Inativo";
         EstadoPill = s.Estado == EstadoSocio.Ativo ? "active" : "neutral";
         Telemovel = Ou(s.Telemovel);

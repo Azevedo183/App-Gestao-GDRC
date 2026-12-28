@@ -35,7 +35,7 @@ public static class CalculadoraQuotas
         if (socio.Estado == EstadoSocio.Ativo)
         {
             for (var ano = socio.AnoEntrada; ano <= hoje.Year; ano++)
-                devido += DevidoNoAno(ano, quotas, ModalidadeNoAno(modalidades, ano), hoje);
+                devido += DevidoNoAno(ano, socio, quotas, ModalidadeNoAno(modalidades, ano), hoje);
         }
 
         var divida = devido - pago;
@@ -79,14 +79,19 @@ public static class CalculadoraQuotas
         ?? throw new InvalidOperationException(
             $"Não há valor de quota definido para {ano} nem para anos anteriores.");
 
-    private static decimal DevidoNoAno(int ano, IReadOnlyCollection<QuotaAnual> quotas,
+    private static decimal DevidoNoAno(int ano, Socio socio, IReadOnlyCollection<QuotaAnual> quotas,
         ModalidadePagamento modalidade, DateOnly hoje)
     {
         var config = ConfigDoAno(quotas, ano);
         if (modalidade == ModalidadePagamento.Anual) return config.Valor;
 
-        // Mensal: meses decorridos desde o início desse ano (o mês de início só vale no próprio ano)
+        // Mensal: meses decorridos desde o início desse ano (o mês de início só vale no próprio ano)...
         var mesInicio = Math.Clamp(quotas.FirstOrDefault(q => q.Ano == ano)?.MesInicio ?? 1, 1, 12);
+
+        // ...e, no ano em que o sócio entrou, só a partir do mês em que se inscreveu
+        if (ano == socio.AnoEntrada)
+            mesInicio = Math.Max(mesInicio, Math.Clamp(socio.MesEntrada, 1, 12));
+
         var ultimoMes = ano < hoje.Year ? 12 : hoje.Month;
         var meses = Math.Max(0, ultimoMes - mesInicio + 1);
         return meses * ValorMensalDoAno(quotas, ano);

@@ -11,6 +11,8 @@ public class Socio
     public string Nome { get; set; } = "";
     public EstadoSocio Estado { get; set; } = EstadoSocio.Inativo;
     public int AnoEntrada { get; set; }
+    public int MesEntrada { get; set; } = 1;     // mês de entrada: conta para a quota mensal do ano de entrada
+    public DateOnly? DataInscricao { get; set; }
     public EstadoCartao Cartao { get; set; } = EstadoCartao.Pendente;
     public string? Telemovel { get; set; }
     public string? Email { get; set; }

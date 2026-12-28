@@ -19,8 +19,9 @@
                          materialDesign:HintAssist.Hint="Nº sócio *" Text="{Binding Numero}" />
                 <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
                          materialDesign:HintAssist.Hint="Nome completo *" Text="{Binding Nome}" />
-                <TextBox Grid.Column="4" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         materialDesign:HintAssist.Hint="Ano de entrada" Text="{Binding AnoEntrada}" />
+                <DatePicker Grid.Column="4" Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                            materialDesign:HintAssist.Hint="Data de inscrição *"
+                            SelectedDate="{Binding DataInscricao}" />
             </Grid>
 
             <Grid Margin="0,14,0,0">

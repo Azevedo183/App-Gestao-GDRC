@@ -13,7 +13,7 @@ public partial class SocioFormViewModel : ObservableObject, IFormularioDialogo
     [ObservableProperty] private string _numero = "";
     [ObservableProperty] private string _nome = "";
     [ObservableProperty] private bool _ativo = true;
-    [ObservableProperty] private string _anoEntrada = DateTime.Today.Year.ToString();
+    [ObservableProperty] private DateTime? _dataInscricao = DateTime.Today;
     [ObservableProperty] private string _telemovel = "";
     [ObservableProperty] private string _email = "";
     [ObservableProperty] private string _morada = "";
@@ -46,7 +46,7 @@ public partial class SocioFormViewModel : ObservableObject, IFormularioDialogo
         Numero = s.Numero.ToString();
         Nome = s.Nome;
         Ativo = s.Estado == EstadoSocio.Ativo;
-        AnoEntrada = s.AnoEntrada.ToString();
+        DataInscricao = (s.DataInscricao ?? new DateOnly(s.AnoEntrada, Math.Clamp(s.MesEntrada, 1, 12), 1)).ToDateTime(TimeOnly.MinValue);
         Telemovel = s.Telemovel ?? "";
         Email = s.Email ?? "";
         Morada = s.Morada ?? "";
@@ -75,9 +75,15 @@ public partial class SocioFormViewModel : ObservableObject, IFormularioDialogo
             Erro = "O nome é obrigatório.";
             return false;
         }
-        if (!int.TryParse(AnoEntrada, out var ano) || ano < 2000 || ano > DateTime.Today.Year + 1)
+        if (DataInscricao is null)
         {
-            Erro = "Ano de entrada inválido.";
+            Erro = "Indica a data de inscrição.";
+            return false;
+        }
+        var inscricao = DateOnly.FromDateTime(DataInscricao.Value);
+        if (inscricao.Year < 2000 || inscricao.Year > DateTime.Today.Year + 1)
+        {
+            Erro = "Data de inscrição inválida.";
             return false;
         }
         if (!int.TryParse(AnoModalidade, out var anoMod) || anoMod < 2000 || anoMod > DateTime.Today.Year + 5)
@@ -99,7 +105,9 @@ public partial class SocioFormViewModel : ObservableObject, IFormularioDialogo
         socio.Numero = numero;
         socio.Nome = Nome.Trim();
         socio.Estado = Ativo ? EstadoSocio.Ativo : EstadoSocio.Inativo;
-        socio.AnoEntrada = ano;
+        socio.DataInscricao = inscricao;
+        socio.AnoEntrada = inscricao.Year;
+        socio.MesEntrada = inscricao.Month;
         socio.Cartao = CartaoEntregue ? EstadoCartao.Entregue : EstadoCartao.Pendente;
         socio.Telemovel = Texto(Telemovel);
         socio.Email = Texto(Email);
