@@ -47,6 +47,7 @@ public partial class App : Application
     public static string CaminhoDb => Path.Combine(PastaDados, "gdrc.db");
     public static string PastaRelatorios { get; } = Path.Combine(PastaDados, "Relatorios");
 
+
     public static GdrcDbContext AbrirDb()
     {
         Directory.CreateDirectory(PastaDados);
@@ -87,6 +88,7 @@ public partial class App : Application
             return;
         }
 
+
         base.OnStartup(e);   // abre a MainWindow
         _ = VerificarAtualizacaoAoArrancarAsync();
 
@@ -103,4 +105,5 @@ public partial class App : Application
         }
         base.OnExit(e);
     }
+
 }

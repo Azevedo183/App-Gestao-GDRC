@@ -283,6 +283,35 @@
                 </StackPanel>
             </materialDesign:Card>
 
+            <!-- Cloudflare R2-->
+            <materialDesign:Card Margin="0,16,0,0" Padding="22,18" UniformCornerRadius="10">
+                <StackPanel x:Name="PainelR2">
+                    <TextBlock Text="Sincronização (Cloudflare R2)" FontSize="14" FontWeight="Bold" />
+
+                    <TextBox Margin="0,12,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                 materialDesign:HintAssist.Hint="Endereço S3 API"
+                 Text="{Binding R2Conta, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,12,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                 materialDesign:HintAssist.Hint="Access Key ID"
+                 Text="{Binding R2IdChave, UpdateSourceTrigger=PropertyChanged}" />
+                    <PasswordBox x:Name="CaixaSegredo" Margin="0,12,0,12"
+                     Style="{StaticResource MaterialDesignOutlinedPasswordBox}"
+                     materialDesign:HintAssist.Hint="Secret Access Key (vazio mantém a atual)" />
+                    <PasswordBox x:Name="CaixaPassword" Margin="0,0,0,12"
+             Style="{StaticResource MaterialDesignOutlinedPasswordBox}"
+             materialDesign:HintAssist.Hint="Palavra-passe de cifra" />
+                    <WrapPanel>
+                        <Button Content="Guardar" Margin="0,0,8,8" Style="{StaticResource GdrBtn}"
+                    Command="{Binding GuardarR2Command}"
+                    CommandParameter="{Binding ElementName=PainelR2}" />
+                        <Button Content="Enviar cópia agora" Margin="0,0,8,8" Style="{StaticResource GdrBtnOutline}"
+                    Command="{Binding EnviarR2Command}" />
+                    </WrapPanel>
+
+                    <TextBlock Text="{Binding MensagemR2}" TextWrapping="Wrap" />
+                </StackPanel>
+            </materialDesign:Card>
+
             <!-- Importação e atualizações -->
             <Grid Margin="0,16,0,24">
                 <Grid.ColumnDefinitions>

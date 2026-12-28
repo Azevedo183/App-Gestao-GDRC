@@ -1,15 +1,17 @@
-﻿using System.Collections.ObjectModel;
-using System.Globalization;
+﻿using Amazon.S3;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gdrc.Core;
+using Gdrc.Data;
+using Gdrc.Desktop.Servicos;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Win32;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Windows;
-using Gdrc.Desktop.Servicos;
-using Microsoft.Win32;
-using Gdrc.Data;
+using System.Windows.Controls;
 
 namespace Gdrc.Desktop.ViewModels;
 
@@ -364,6 +366,64 @@ public partial class DefinicoesViewModel : ObservableObject
         catch (Exception ex)
         {
             ErroImportacao = "Não foi possível apagar: " + Detalhe(ex);
+        }
+    }
+
+    [ObservableProperty] private string _r2Conta = "";
+    [ObservableProperty] private string _r2IdChave = "";
+    [ObservableProperty] private string _mensagemR2 = "";
+
+    private void CarregarR2()
+    {
+        var c = ConfigR2.Ler();
+        R2Conta = c?.Conta ?? "";
+        R2IdChave = c?.IdChave ?? "";
+    }
+
+    [RelayCommand]
+    private void GuardarR2(StackPanel painel)
+    {
+        var caixa = (PasswordBox)painel.FindName("CaixaSegredo");
+        var caixaPassword = (PasswordBox)painel.FindName("CaixaPassword");
+        var atual = ConfigR2.Ler();
+
+        // caixa vazia = manter o que já estava guardado
+        var segredo = caixa.Password != "" ? caixa.Password.Trim() : atual?.Segredo ?? "";
+        var password = caixaPassword.Password != "" ? caixaPassword.Password : atual?.Password ?? "";
+
+        if (R2Conta.Trim() == "" || R2IdChave.Trim() == "" || segredo == "" || password == "")
+        {
+            MensagemR2 = "Preenche os quatro campos.";
+            return;
+        }
+
+        new ConfigR2(R2Conta.Trim(), R2IdChave.Trim(), segredo, password, atual?.Etag).Guardar();
+        caixa.Clear();
+        caixaPassword.Clear();
+        MensagemR2 = "Configuração guardada.";
+    }
+
+    [RelayCommand]
+    private async Task EnviarR2Async()
+    {
+        try
+        {
+            var c = ConfigR2.Ler();
+            if (c is null) { MensagemR2 = "Guarda primeiro a configuração."; return; }
+
+            MensagemR2 = "A enviar…";
+            var r2 = new SincronizacaoR2(c.Conta, c.IdChave, c.Segredo, c.Password);
+            var etag = await r2.EnviarAsync(c.Etag);
+            (c with { Etag = etag }).Guardar();
+            MensagemR2 = "Cópia enviada.";
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.PreconditionFailed)
+        {
+            MensagemR2 = "O ficheiro no R2 é diferente do último que este PC enviou.";
+        }
+        catch (Exception ex)
+        {
+            MensagemR2 = "Falhou: " + ex.Message;
         }
     }
 }
