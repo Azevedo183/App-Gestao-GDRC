@@ -85,12 +85,12 @@ public partial class InicioViewModel : ObservableObject
             TextoAtraso = $"Sócios em dívida · Total: {devedores.Sum(p => p.Posicao.Divida):C2}";
 
             if (devedores.Count > 0)
-                alertas.Add(new AlertaLinha(Plural(devedores.Count, "sócio", "sócios"), "com quota em atraso", "Socios",
+                alertas.Add(new AlertaLinha(Plural(devedores.Count, "sócio", "sócios"), "com quota em atraso", "Socios:divida",
                     PackIconKind.ClockAlertOutline, "#C62828"));
 
             var semCartao = ativos.Count(p => p.Socio.Cartao == EstadoCartao.Pendente);
             if (semCartao > 0)
-                alertas.Add(new AlertaLinha(Plural(semCartao, "cartão", "cartões"), "por entregar", "Socios",
+                alertas.Add(new AlertaLinha(Plural(semCartao, "cartão", "cartões"), "por entregar", "Socios:semcartao",
                     PackIconKind.CardAccountDetailsOutline, "#F59E0B"));
 
         }

@@ -50,6 +50,8 @@ public partial class MainViewModel : ObservableObject
         {
             "Inicio" => new InicioViewModel(Navegar),
             "Secretaria" or "Socios" => new SociosViewModel(Navegar),
+            "Socios:divida" => new SociosViewModel(Navegar, "divida"),
+            "Socios:semcartao" => new SociosViewModel(Navegar, "semcartao"),
             "Tesouraria" => new TesourariaCentralViewModel(Navegar),
             "Relatorios" => new RelatoriosViewModel(),
             "Configuracoes" => new DefinicoesViewModel(),

@@ -1,72 +1,40 @@
 ﻿<UserControl x:Class="Gdrc.Desktop.Views.TesourariaCentralView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="32,26">
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             Background="#F8FAFC">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,28">
 
             <!-- Cabeçalho -->
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
+            <Grid Margin="0,0,0,18">
+                <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Tesouraria" Style="{StaticResource GdrTituloPagina}" />
                     <TextBlock Text="Contas, despesas, bar, receitas e transferências"
                                Style="{StaticResource GdrSubtituloPagina}" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Style="{StaticResource GdrBtnWarning}" Command="{Binding RegistarDespesaCommand}">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" />
-                            <TextBlock Text="Despesa" Margin="6,0,0,0" />
-                        </StackPanel>
-                    </Button>
-                    <Button Margin="10,0,0,0" Style="{StaticResource GdrBtnSuccess}"
-                            Command="{Binding NovaReceitaCommand}">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" />
-                            <TextBlock Text="Receita" Margin="6,0,0,0" />
-                        </StackPanel>
-                    </Button>
-                    <Button Margin="10,0,0,0" Style="{StaticResource GdrBtn}"
-                            Command="{Binding TransferenciaCommand}">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="SwapHorizontal" VerticalAlignment="Center" />
-                            <TextBlock Text="Transferência" Margin="6,0,0,0" />
-                        </StackPanel>
-                    </Button>
-                    <Button Margin="10,0,0,0" Style="{StaticResource GdrBtnDanger}"
-                            Command="{Binding FecharBarCommand}">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="CashRegister" VerticalAlignment="Center" />
-                            <TextBlock Text="Fecho de Bar" Margin="6,0,0,0" />
-                        </StackPanel>
-                    </Button>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="+ Despesa" Command="{Binding RegistarDespesaCommand}"
+                            Style="{StaticResource GdrBtnWarning}" Margin="0,0,8,0" />
+                    <Button Content="+ Receita" Command="{Binding NovaReceitaCommand}"
+                            Style="{StaticResource GdrBtnSuccess}" Margin="0,0,8,0" />
+                    <Button Content="⇄ Transferência" Command="{Binding TransferenciaCommand}"
+                            Style="{StaticResource GdrBtn}" Margin="0,0,8,0" />
+                    <Button Content="Fecho de Bar" Command="{Binding FecharBarCommand}"
+                            Style="{StaticResource GdrBtnDanger}" />
                 </StackPanel>
             </Grid>
 
-            <!-- Indicadores -->
-            <Grid Margin="0,20,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <materialDesign:Card Grid.Column="0" UniformCornerRadius="10">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="4" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Border Background="{StaticResource GdrPrimaryLight}" CornerRadius="10,0,0,10" />
-                        <StackPanel Grid.Column="1" Margin="18,16">
-                            <TextBlock Text="SALDO TOTAL" Style="{StaticResource GdrKpiTitulo}" />
-                            <TextBlock Text="{Binding SaldoTotal}">
+            <!-- KPIs principais -->
+            <UniformGrid Rows="1" Columns="3" Margin="0,0,0,20">
+                <Border Background="White" BorderBrush="{StaticResource GdrBorder}" BorderThickness="1"
+                        CornerRadius="10" Margin="0,0,12,0" Padding="18,14">
+                    <StackPanel>
+                        <TextBlock Text="SALDO TOTAL" Style="{StaticResource GdrKpiTitulo}" />
+                        <TextBlock Text="{Binding SaldoTotal}" Style="{StaticResource GdrKpiValor}">
+<TextBlock Text="{Binding SaldoTotal}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource GdrKpiValor}">
                                         <Style.Triggers>
@@ -76,68 +44,53 @@
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
-                            </TextBlock>
-                            <TextBlock Text="Soma de todas as contas" Style="{StaticResource GdrKpiNota}" />
-                        </StackPanel>
-                    </Grid>
-                </materialDesign:Card>
+</TextBlock>
 
-                <materialDesign:Card Grid.Column="2" UniformCornerRadius="10">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="4" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Border Background="{StaticResource GdrWarning}" CornerRadius="10,0,0,10" />
-                        <StackPanel Grid.Column="1" Margin="18,16">
-                            <TextBlock Text="DESPESAS DO MÊS" Style="{StaticResource GdrKpiTitulo}" />
-                            <TextBlock Text="{Binding DespesasMes}" Style="{StaticResource GdrKpiValor}" />
-                            <TextBlock Text="{Binding TextoDespesasMes}" Style="{StaticResource GdrKpiNota}" />
-                        </StackPanel>
-                    </Grid>
-                </materialDesign:Card>
+                        </TextBlock>
+                        <TextBlock Text="Soma de todas as contas" Style="{StaticResource GdrKpiNota}" />
+                    </StackPanel>
+                </Border>
 
-                <materialDesign:Card Grid.Column="4" UniformCornerRadius="10">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="4" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Border Background="{StaticResource GdrSuccessBar}" CornerRadius="10,0,0,10" />
-                        <StackPanel Grid.Column="1" Margin="18,16">
-                            <TextBlock Text="ÚLTIMO FECHO DE BAR" Style="{StaticResource GdrKpiTitulo}" />
-                            <TextBlock Text="{Binding UltimoFecho}" Style="{StaticResource GdrKpiValor}" />
-                            <TextBlock Text="{Binding TextoFecho}" Style="{StaticResource GdrKpiNota}" />
-                        </StackPanel>
-                    </Grid>
-                </materialDesign:Card>
-            </Grid>
+                <Border Background="White" BorderBrush="{StaticResource GdrBorder}" BorderThickness="1"
+                        CornerRadius="10" Margin="0,0,12,0" Padding="18,14">
+                    <StackPanel>
+                        <TextBlock Text="DESPESAS DO MÊS" Style="{StaticResource GdrKpiTitulo}" />
+                        <TextBlock Text="{Binding DespesasMes}" Style="{StaticResource GdrKpiValor}" />
+                        <TextBlock Text="{Binding TextoDespesasMes}" Style="{StaticResource GdrKpiNota}" />
+                    </StackPanel>
+                </Border>
 
-            <!-- Contas -->
-            <TextBlock Text="Contas do clube" Margin="0,24,0,10" FontSize="13" FontWeight="Bold"
-                       Foreground="#334155" />
-            <ItemsControl ItemsSource="{Binding Contas}" Margin="-7,0">
+                <Border Background="White" BorderBrush="{StaticResource GdrBorder}" BorderThickness="1"
+                        CornerRadius="10" Padding="18,14">
+                    <StackPanel>
+                        <TextBlock Text="ÚLTIMO FECHO DE BAR" Style="{StaticResource GdrKpiTitulo}" />
+                        <TextBlock Text="{Binding UltimoFecho}" Style="{StaticResource GdrKpiValor}" />
+                        <TextBlock Text="{Binding TextoFecho}" Style="{StaticResource GdrKpiNota}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Contas do clube -->
+            <TextBlock Text="Contas do clube" FontSize="13.5" FontWeight="Bold" Foreground="#0F172A"
+                       Margin="0,0,0,10" />
+            <ItemsControl ItemsSource="{Binding Contas}" Margin="0,0,0,20">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <UniformGrid Columns="4" />
+                        <UniformGrid Rows="1" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <materialDesign:Card Margin="7,0,7,14" Padding="16,14" UniformCornerRadius="10">
+                        <Border Background="White" BorderBrush="{StaticResource GdrBorder}" BorderThickness="1"
+                                CornerRadius="10" Padding="16,14" Margin="0,0,10,0">
                             <StackPanel>
                                 <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Nome}" FontSize="13" FontWeight="Medium"
-                                               Foreground="#475569" VerticalAlignment="Center"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <ContentControl Grid.Column="1" Style="{StaticResource GdrPill}"
-                                                    Tag="{Binding EtiquetaPill}" Content="{Binding Etiqueta}" />
+                                    <TextBlock Text="{Binding Nome}" FontSize="12.5" FontWeight="SemiBold"
+                                               Foreground="{StaticResource GdrTextMuted}" VerticalAlignment="Center" />
+                                    <ContentControl Content="{Binding Etiqueta}" Tag="{Binding EtiquetaPill}"
+                                                    Style="{StaticResource GdrPill}" HorizontalAlignment="Right" />
                                 </Grid>
-                                <TextBlock Text="{Binding Saldo}" FontSize="20" FontWeight="Bold" Margin="0,6,0,0">
+                                <TextBlock Text="{Binding Saldo}" FontSize="20" FontWeight="Bold" Margin="0,8,0,0">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="#0F172A" />
@@ -150,193 +103,171 @@
                                     </TextBlock.Style>
                                 </TextBlock>
                             </StackPanel>
-                        </materialDesign:Card>
+                        </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            
-            <!-- Movimentos + gráfico -->
-            <Grid Margin="0,16,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.9*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="1*" />
-                </Grid.ColumnDefinitions>
 
-                <materialDesign:Card Grid.Column="0" Padding="20,16" UniformCornerRadius="10"
-                                     VerticalAlignment="Top">
-                    <StackPanel>
-                        <TextBlock Text="Últimos Movimentos &amp; Transações" FontSize="14" FontWeight="Bold"
-                                   Foreground="#0F172A" />
+            <!-- Fluxo Mensal (largura total) -->
+            <Border Background="White" BorderBrush="{StaticResource GdrBorder}" BorderThickness="1"
+                    CornerRadius="10" Padding="20" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Fluxo Mensal" FontSize="15" FontWeight="Bold" Foreground="#0F172A" />
+                            <TextBlock Text="• passa o rato nas barras para ver os valores" FontSize="12"
+                                       Foreground="{StaticResource GdrTextMuted}" Margin="8,2,0,0"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Ellipse Width="8" Height="8" Fill="#10B981" Margin="0,0,6,0" />
+                            <TextBlock Text="Receitas" FontSize="12" Foreground="{StaticResource GdrTextMuted}"
+                                       Margin="0,0,14,0" />
+                            <Ellipse Width="8" Height="8" Fill="#EF4444" Margin="0,0,6,0" />
+                            <TextBlock Text="Despesas" FontSize="12" Foreground="{StaticResource GdrTextMuted}" />
+                        </StackPanel>
+                    </Grid>
 
-                        <Grid Margin="0,12,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="150" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="150" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="140" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="120" />
-                            </Grid.ColumnDefinitions>
-                            <TextBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                     materialDesign:HintAssist.Hint="Pesquisar descrição, conta, nº de fatura…"
-                                     materialDesign:TextFieldAssist.LeadingIcon="Magnify"
-                                     Text="{Binding Pesquisa, UpdateSourceTrigger=PropertyChanged}" />
-                            <ComboBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                      materialDesign:HintAssist.Hint="Tipo"
-                                      ItemsSource="{Binding Tipos}" SelectedItem="{Binding TipoFiltro}" />
-                            <ComboBox Grid.Column="4" Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                      materialDesign:HintAssist.Hint="Conta"
-                                      ItemsSource="{Binding ContasFiltro}" SelectedItem="{Binding ContaFiltro}" />
-                            <ComboBox Grid.Column="6" Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                      materialDesign:HintAssist.Hint="Capa"
-                                      ItemsSource="{Binding Capas}" SelectedItem="{Binding CapaFiltro}" />
-                            <ComboBox Grid.Column="8" Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                                      materialDesign:HintAssist.Hint="Ano"
-                                      ItemsSource="{Binding Anos}" SelectedItem="{Binding AnoFiltro}" />
-                        </Grid>
+                    <ItemsControl ItemsSource="{Binding Meses}" Style="{StaticResource GdrGraficoMensal}" />
+                </StackPanel>
+            </Border>
 
-                        <DataGrid ItemsSource="{Binding Movimentos}" Style="{StaticResource GdrDataGrid}"
-                                  MaxHeight="460">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Data" Width="100"
-                                                    Binding="{Binding Data, StringFormat={}{0:dd/MM/yyyy}}" />
-                                <DataGridTemplateColumn Header="Tipo" Width="130" SortMemberPath="Tipo">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <ContentControl Style="{StaticResource GdrPill}"
-                                                            Tag="{Binding TipoPill}" Content="{Binding Tipo}" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Conta / origem" Width="170" Binding="{Binding Conta}" />
-                                <DataGridTemplateColumn Header="Fatura" Width="130" SortMemberPath="FaturaOrdem">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <StackPanel.Style>
-                                                    <Style TargetType="StackPanel">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding TemFatura}" Value="True">
-                                                                <Setter Property="Visibility" Value="Visible" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </StackPanel.Style>
-                                                <ContentControl Style="{StaticResource GdrPill}"
-                                                                Tag="{Binding CapaPill}" Content="{Binding Capa}" />
-                                                <TextBlock Text="{Binding NumeroFatura}" Margin="8,0,0,0"
-                                                           FontWeight="SemiBold" VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Descrição" Width="*" Binding="{Binding Descricao}">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                            <Setter Property="ToolTip" Value="{Binding Descricao}" />
-                                        </Style>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                                <DataGridTemplateColumn Header="Valor" Width="110" SortMemberPath="TextoValor"
-                                                        HeaderStyle="{StaticResource GdrColHeaderDireita}">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding TextoValor}" HorizontalAlignment="Right"
-                                                       VerticalAlignment="Center" FontWeight="Bold">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#475569" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding CorValor}" Value="pos">
-                                                                <Setter Property="Foreground" Value="#2E7D32" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding CorValor}" Value="neg">
-                                                                <Setter Property="Foreground" Value="#C62828" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="" Width="50">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button Width="30" Height="30" ToolTip="Editar este movimento"
+            <!-- Últimos Movimentos & Transações (largura total) -->
+            <Border Background="White" BorderBrush="{StaticResource GdrBorder}" BorderThickness="1"
+                    CornerRadius="10" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="Últimos Movimentos &amp; Transações" FontSize="15" FontWeight="Bold"
+                               Foreground="#0F172A" Margin="0,0,0,12" />
+
+                    <!-- Barra de filtros -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="220" />
+                            <ColumnDefinition Width="165" />
+                            <ColumnDefinition Width="165" />
+                            <ColumnDefinition Width="145" />
+                            <ColumnDefinition Width="145" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding Pesquisa, UpdateSourceTrigger=PropertyChanged}"
+                                 materialDesign:HintAssist.Hint="Pesquisar descrição, conta, nº de fatura..."
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 Height="40" Padding="12,8" Margin="0,0,10,0" />
+
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Tipos}" SelectedItem="{Binding TipoFiltro}"
+                                  materialDesign:HintAssist.Hint="Tipo"
+                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                  Height="40" Padding="10,6" Margin="0,0,10,0" />
+
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding ContasFiltro}" SelectedItem="{Binding ContaFiltro}"
+                                  materialDesign:HintAssist.Hint="Conta"
+                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                  Height="40" Padding="10,6" Margin="0,0,10,0" />
+
+                        <ComboBox Grid.Column="3" ItemsSource="{Binding Capas}" SelectedItem="{Binding CapaFiltro}"
+                                  materialDesign:HintAssist.Hint="Capa"
+                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                  Height="40" Padding="10,6" Margin="0,0,10,0" />
+
+                        <ComboBox Grid.Column="4" ItemsSource="{Binding Anos}" SelectedItem="{Binding AnoFiltro}"
+                                  materialDesign:HintAssist.Hint="Ano"
+                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                  Height="40" Padding="10,6" />
+                    </Grid>
+
+                    <!-- Tabela -->
+                    <DataGrid ItemsSource="{Binding Movimentos}" Style="{StaticResource GdrDataGrid}"
+                              MaxHeight="520">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Data" Binding="{Binding Data, StringFormat='dd/MM/yyyy'}" Width="105" />
+
+                            <DataGridTemplateColumn Header="Tipo" Width="125">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ContentControl Content="{Binding Tipo}" Tag="{Binding TipoPill}"
+                                                        Style="{StaticResource GdrPill}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Conta / origem" Binding="{Binding Conta}" Width="180" />
+
+                            <DataGridTemplateColumn Header="Fatura" Width="135">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                                    Visibility="{Binding TemFatura, Converter={StaticResource BoolToVis}}">
+                                            <ContentControl Content="{Binding Capa}" Tag="{Binding CapaPill}"
+                                                            Style="{StaticResource GdrPill}" Margin="0,0,6,0" />
+                                            <TextBlock Text="{Binding NumeroFatura}" VerticalAlignment="Center"
+                                                       FontWeight="SemiBold" Foreground="{StaticResource GdrText}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Descrição" Binding="{Binding Descricao}" Width="*" />
+
+                            <DataGridTemplateColumn Header="Valor" HeaderStyle="{StaticResource GdrColHeaderDireita}" Width="115">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding TextoValor}" FontWeight="Bold"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#0F172A" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding CorValor}" Value="pos">
+                                                            <Setter Property="Foreground" Value="#2E7D32" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding CorValor}" Value="neg">
+                                                            <Setter Property="Foreground" Value="#C62828" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Ações" Width="165">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
                                                     Style="{StaticResource MaterialDesignIconButton}"
-                                                    Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                    CommandParameter="{Binding}">
-                                                <materialDesign:PackIcon Kind="PencilOutline" Foreground="#1976D2" />
+                                                    Width="32" Height="32" ToolTip="Editar">
+                                                <materialDesign:PackIcon Kind="PencilOutline" Width="18" Height="18" Foreground="#1976D2" />
                                             </Button>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="" Width="84">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
+
                                             <Button Content="Recibo"
                                                     Command="{Binding DataContext.GerarReciboCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                    CommandParameter="{Binding}">
-                                                <Button.Style>
-                                                    <Style TargetType="Button" BasedOn="{StaticResource GdrBtnSm}">
-                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding PodeRecibo}" Value="True">
-                                                                <Setter Property="Visibility" Value="Visible" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Button.Style>
-                                            </Button>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="" Width="56">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button Width="30" Height="30" ToolTip="Anular este movimento"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding PodeRecibo, Converter={StaticResource BoolToVis}}"
+                                                    Style="{StaticResource GdrBtnSm}"
+                                                    MinWidth="66" Padding="10,0" Margin="4,0" />
+
+                                            <Button Command="{Binding DataContext.AnularCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"
                                                     Style="{StaticResource MaterialDesignIconButton}"
-                                                    Command="{Binding DataContext.AnularCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                    CommandParameter="{Binding}">
-                                                <materialDesign:PackIcon Kind="TrashCanOutline" Foreground="#C62828" />
+                                                    Width="32" Height="32" ToolTip="Anular">
+                                                <materialDesign:PackIcon Kind="TrashCanOutline" Width="18" Height="18" Foreground="#D32F2F" />
                                             </Button>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
 
-                        <TextBlock Text="Nenhum movimento encontrado." Opacity="0.7" HorizontalAlignment="Center"
-                                   Margin="0,12,0,0"
-                                   Visibility="{Binding SemMovimentos, Converter={StaticResource BoolToVis}}" />
-                        <TextBlock Text="{Binding Contagem}" Style="{StaticResource GdrKpiNota}" FontSize="12"
-                                   Margin="0,12,0,0" />
-                    </StackPanel>
-                </materialDesign:Card>
-
-                <materialDesign:Card Grid.Column="2" Padding="20,16" UniformCornerRadius="10"
-                                     VerticalAlignment="Top">
-                    <StackPanel>
-                        <TextBlock Text="Fluxo Mensal" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <Ellipse Width="9" Height="9" Fill="#10B981" VerticalAlignment="Center" />
-                            <TextBlock Text="Receitas" Margin="6,0,16,0" FontSize="12" Opacity="0.7" />
-                            <Ellipse Width="9" Height="9" Fill="#EF4444" VerticalAlignment="Center" />
-                            <TextBlock Text="Despesas" Margin="6,0,0,0" FontSize="12" Opacity="0.7" />
-                            <TextBlock Text="· passa o rato" Margin="10,0,0,0" FontSize="12" Opacity="0.55" />
-                        </StackPanel>
-                        <ItemsControl ItemsSource="{Binding Meses}" Style="{StaticResource GdrGraficoMensal}"
-                                      Margin="0,16,0,0" />
-                    </StackPanel>
-                </materialDesign:Card>
-            </Grid>
+                    <!-- Rodapé da tabela -->
+                    <TextBlock Text="{Binding Contagem}" FontSize="12" Foreground="{StaticResource GdrTextMuted}"
+                               Margin="2,10,0,0" />
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

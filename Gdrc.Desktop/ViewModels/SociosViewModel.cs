@@ -42,9 +42,18 @@ public partial class SociosViewModel : ObservableObject
 
     public ObservableCollection<SocioLinha> Socios { get; } = new();
 
-    public SociosViewModel(Action<string> navegar)
+    public SociosViewModel(Action<string> navegar, string? filtroInicial = null)
     {
         _navegar = navegar;
+        switch (filtroInicial)
+        {
+            case "divida":
+                _comDivida = true;
+                break;
+            case "semcartao":
+                _semCartao = true;
+                break;
+        }
         Carregar();
     }   
 

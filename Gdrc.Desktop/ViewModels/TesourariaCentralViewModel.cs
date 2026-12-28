@@ -12,6 +12,7 @@ namespace Gdrc.Desktop.ViewModels;
 
 public record ContaCartao(string Nome, string Saldo, bool Negativo, string Etiqueta, string EtiquetaPill);
 
+
 /// <summary>CorValor: pos (verde), neg (vermelho) ou neutro (transferências).</summary>
 public record MovimentoTes(DateOnly Data, string Tipo, string TipoPill, string Conta, string Descricao,
     string TextoValor, string CorValor, int[] Ids,
@@ -26,6 +27,7 @@ public record MovimentoTes(DateOnly Data, string Tipo, string TipoPill, string C
 
 public partial class TesourariaCentralViewModel : ObservableObject
 {
+
     private const string TodosTipos = "Todos os tipos";
     private const string TodasContas = "Todas as contas";
 
@@ -96,8 +98,15 @@ public partial class TesourariaCentralViewModel : ObservableObject
         {
             var saldo = c.SaldoInicial + movimentos.Where(m => m.ContaId == c.Id).Sum(m => m.Valor);
             total += saldo;
-            Contas.Add(new ContaCartao(c.Nome, saldo.ToString("C2"), saldo < 0,
-                saldo < 0 ? "Negativo" : "Ativo", saldo < 0 ? "debt" : "ok"));
+            var (etiqueta, pill) = saldo switch
+            {
+                < 0 => ("Negativo", "debt"),
+                0 => ("A zero", "neutral"),
+                _ => ("Positivo", "ok")
+            };
+
+            Contas.Add(new ContaCartao(c.Nome, saldo.ToString("C2"), saldo < 0, etiqueta, pill));
+
         }
         SaldoTotal = total.ToString("C2");
         SaldoNegativo = total < 0;
@@ -173,7 +182,7 @@ public partial class TesourariaCentralViewModel : ObservableObject
 
         // ----- Gráfico -----
         Meses.Clear();
-        foreach (var barra in GraficoMensal.Construir(movimentos, hoje))
+        foreach (var barra in GraficoMensal.Construir(movimentos, hoje, 12))
             Meses.Add(barra);
         var anoEscolhido = AnoFiltro;
         var anos = _todos.Select(l => l.Data.Year).Distinct().OrderByDescending(a => a)
