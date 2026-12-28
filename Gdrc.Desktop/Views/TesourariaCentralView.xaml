@@ -173,12 +173,16 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="150" />
                                 <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="120" />
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                     materialDesign:HintAssist.Hint="Pesquisar descrição, tipo ou conta…"
+                                     materialDesign:HintAssist.Hint="Pesquisar descrição, conta, nº de fatura…"
                                      materialDesign:TextFieldAssist.LeadingIcon="Magnify"
                                      Text="{Binding Pesquisa, UpdateSourceTrigger=PropertyChanged}" />
                             <ComboBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedComboBox}"
@@ -187,6 +191,12 @@
                             <ComboBox Grid.Column="4" Style="{StaticResource MaterialDesignOutlinedComboBox}"
                                       materialDesign:HintAssist.Hint="Conta"
                                       ItemsSource="{Binding ContasFiltro}" SelectedItem="{Binding ContaFiltro}" />
+                            <ComboBox Grid.Column="6" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                      materialDesign:HintAssist.Hint="Capa"
+                                      ItemsSource="{Binding Capas}" SelectedItem="{Binding CapaFiltro}" />
+                            <ComboBox Grid.Column="8" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                      materialDesign:HintAssist.Hint="Ano"
+                                      ItemsSource="{Binding Anos}" SelectedItem="{Binding AnoFiltro}" />
                         </Grid>
 
                         <DataGrid ItemsSource="{Binding Movimentos}" Style="{StaticResource GdrDataGrid}"
@@ -203,6 +213,28 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="Conta / origem" Width="170" Binding="{Binding Conta}" />
+                                <DataGridTemplateColumn Header="Fatura" Width="130" SortMemberPath="FaturaOrdem">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <StackPanel.Style>
+                                                    <Style TargetType="StackPanel">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding TemFatura}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </StackPanel.Style>
+                                                <ContentControl Style="{StaticResource GdrPill}"
+                                                                Tag="{Binding CapaPill}" Content="{Binding Capa}" />
+                                                <TextBlock Text="{Binding NumeroFatura}" Margin="8,0,0,0"
+                                                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="Descrição" Width="*" Binding="{Binding Descricao}">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">

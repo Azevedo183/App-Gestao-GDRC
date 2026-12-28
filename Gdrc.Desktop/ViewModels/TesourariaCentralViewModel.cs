@@ -14,10 +14,14 @@ public record ContaCartao(string Nome, string Saldo, bool Negativo, string Etiqu
 
 /// <summary>CorValor: pos (verde), neg (vermelho) ou neutro (transferências).</summary>
 public record MovimentoTes(DateOnly Data, string Tipo, string TipoPill, string Conta, string Descricao,
-    string TextoValor, string CorValor, int[] Ids)
+    string TextoValor, string CorValor, int[] Ids,
+    string Capa = "", string CapaPill = "neutral", string NumeroFatura = "", string FaturaOrdem = "")
 {
     /// <summary>Só as quotas e as receitas têm recibo.</summary>
     public bool PodeRecibo => Tipo is "Quota" or "Receita";
+
+    /// <summary>Só as despesas têm capa e número de fatura.</summary>
+    public bool TemFatura => Capa != "";
 }
 
 public partial class TesourariaCentralViewModel : ObservableObject
@@ -40,6 +44,17 @@ public partial class TesourariaCentralViewModel : ObservableObject
     [ObservableProperty] private string _contagem = "";
     [ObservableProperty] private bool _semMovimentos;
 
+    private const string TodasCapas = "Todas as capas";
+    private const string TodosAnos = "Todos os anos";
+
+    [ObservableProperty] private string _capaFiltro = TodasCapas;
+    [ObservableProperty] private string _anoFiltro = TodosAnos;
+
+    public string[] Capas { get; } = { TodasCapas, "Grupo", "Bar" };
+    public ObservableCollection<string> Anos { get; } = new();
+
+    partial void OnCapaFiltroChanged(string value) => Filtrar();
+    partial void OnAnoFiltroChanged(string value) => Filtrar();
     public string[] Tipos { get; } = { TodosTipos, "Quota", "Receita", "Despesa", "Fecho de bar", "Transferência" };
     public ObservableCollection<string> ContasFiltro { get; } = new();
     public ObservableCollection<ContaCartao> Contas { get; } = new();
@@ -130,9 +145,16 @@ public partial class TesourariaCentralViewModel : ObservableObject
                 "+" + m.Valor.ToString("C2"), "pos", new[] { m.Id })));
 
         foreach (var m in movimentos.Where(m => m.Tipo == TipoMovimento.Despesa))
+        {
+            var capa = m.Capa?.ToString() ?? "";
             linhas.Add((m.Id, new MovimentoTes(m.Data, "Despesa", "debt", m.Conta.Nome,
                 m.Fornecedor is null ? m.Descricao : $"{m.Descricao} · {m.Fornecedor.Nome}",
-                "−" + (-m.Valor).ToString("C2"), "neg", new[] { m.Id })));
+                "−" + (-m.Valor).ToString("C2"), "neg", new[] { m.Id },
+                Capa: capa,
+                CapaPill: m.Capa == CapaArquivo.Bar ? "pending" : "active",
+                NumeroFatura: m.NumeroArquivo is int n ? $"{n}/{m.AnoArquivo}" : "",
+                FaturaOrdem: $"{capa}-{m.AnoArquivo}-{m.NumeroArquivo:0000}")));
+        }
 
         foreach (var g in movimentos.Where(m => m.Tipo == TipoMovimento.Transferencia && m.TransferenciaId != null)
                                     .GroupBy(m => m.TransferenciaId))
@@ -153,6 +175,13 @@ public partial class TesourariaCentralViewModel : ObservableObject
         Meses.Clear();
         foreach (var barra in GraficoMensal.Construir(movimentos, hoje))
             Meses.Add(barra);
+        var anoEscolhido = AnoFiltro;
+        var anos = _todos.Select(l => l.Data.Year).Distinct().OrderByDescending(a => a)
+            .Select(a => a.ToString()).ToList();
+        Anos.Clear();
+        Anos.Add(TodosAnos);
+        foreach (var a in anos) Anos.Add(a);
+        AnoFiltro = Anos.Contains(anoEscolhido ?? "") ? anoEscolhido! : TodosAnos;
 
         Filtrar();
     }
@@ -160,23 +189,29 @@ public partial class TesourariaCentralViewModel : ObservableObject
     private void Filtrar()
     {
         Movimentos.Clear();
-        var termo = Textos.Normalizar((Pesquisa ?? "").Trim());
+        var pesquisa = (Pesquisa ?? "").Trim();
         var tipo = TipoFiltro ?? TodosTipos;
         var conta = ContaFiltro ?? TodasContas;
+        var capa = CapaFiltro ?? TodasCapas;
+        var ano = AnoFiltro ?? TodosAnos;
 
         var linhas = _todos
             .Where(m => tipo == TodosTipos || m.Tipo == tipo)
             .Where(m => conta == TodasContas || m.Conta.Contains(conta))
-            .Where(m => Textos.Corresponde($"{m.Descricao} {m.Tipo} {m.Conta}", Pesquisa ?? ""))
-            .Take(300)
+            .Where(m => capa == TodasCapas || m.Capa == capa)
+            .Where(m => ano == TodosAnos || m.Data.Year.ToString() == ano)
+            .Where(m => Textos.Corresponde($"{m.Descricao} {m.Tipo} {m.Conta} {m.Capa} {m.NumeroFatura}", pesquisa))
             .ToList();
 
-        foreach (var l in linhas) Movimentos.Add(l);
+        // Com uma capa escolhida, as faturas aparecem pela ordem do arquivo: ano e número
+        if (capa != TodasCapas)
+            linhas = linhas.OrderBy(m => m.FaturaOrdem).ToList();
+
+        foreach (var l in linhas.Take(400)) Movimentos.Add(l);
 
         SemMovimentos = linhas.Count == 0;
-        Contagem = $"A mostrar {linhas.Count} de {_todos.Count} movimentos";
+        Contagem = $"A mostrar {Math.Min(linhas.Count, 400)} de {_todos.Count} movimentos";
     }
-
     private async Task MostrarEAtualizarAsync(IFormularioDialogo form)
     {
         if (await Dialogos.MostrarAsync(form)) Carregar();
