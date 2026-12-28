@@ -4,10 +4,14 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:v="clr-namespace:Gdrc.Desktop.Views">
+
     <v:ModalShell Titulo="{Binding Titulo}"
                   Subtitulo="Faturas, compras a fornecedores e pagamentos."
-                  Cor="#F59E0B" Largura="680">
+                  Cor="#F59E0B"
+                  Largura="680">
+
         <StackPanel>
+
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -16,17 +20,27 @@
                     <ColumnDefinition Width="14" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <DatePicker Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedDatePicker}"
-                            materialDesign:HintAssist.Hint="Data *" SelectedDate="{Binding Data}" />
-                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         materialDesign:HintAssist.Hint="Valor (€) *" FontWeight="Bold" Text="{Binding Valor}" />
-                <ComboBox Grid.Column="4" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+
+                <DatePicker Grid.Column="0"
+                            Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                            materialDesign:HintAssist.Hint="Data *"
+                            SelectedDate="{Binding Data}" />
+
+                <TextBox Grid.Column="2"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Valor (€) *"
+                         FontWeight="Bold"
+                         Text="{Binding Valor}" />
+
+                <ComboBox Grid.Column="4"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
                           materialDesign:HintAssist.Hint="Conta de saída *"
-                          ItemsSource="{Binding Contas}" DisplayMemberPath="Nome"
+                          ItemsSource="{Binding Contas}"
+                          DisplayMemberPath="Nome"
                           SelectedItem="{Binding ContaSelecionada}" />
             </Grid>
 
-            <Grid Margin="0,14,0,0">
+            <Grid Margin="0,16,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="150" />
                     <ColumnDefinition Width="14" />
@@ -34,49 +48,98 @@
                     <ColumnDefinition Width="14" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <ComboBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedComboBox}"
+
+                <ComboBox Grid.Column="0"
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
                           materialDesign:HintAssist.Hint="Capa de arquivo"
-                          ItemsSource="{Binding Capas}" SelectedItem="{Binding Capa}" />
-                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         materialDesign:HintAssist.Hint="Nº na capa" Text="{Binding Numero}" />
-                <ComboBox Grid.Column="4" IsEditable="True"
+                          ItemsSource="{Binding Capas}"
+                          SelectedItem="{Binding Capa}" />
+
+                <TextBox Grid.Column="2"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Nº na capa"
+                         Text="{Binding Numero}" />
+
+                <ComboBox Grid.Column="4"
+                          IsEditable="True"
                           Style="{StaticResource MaterialDesignOutlinedComboBox}"
                           materialDesign:HintAssist.Hint="Fornecedor (escolhe ou escreve um novo)"
                           ItemsSource="{Binding Fornecedores}"
                           Text="{Binding FornecedorNome, UpdateSourceTrigger=PropertyChanged}" />
             </Grid>
-            <TextBlock Margin="2,4,0,0" FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap"
-                       Text="A capa é onde a fatura fica arquivada (Grupo e Bar têm numerações separadas). O número sugerido é o seguinte da capa." />
 
-            <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                     materialDesign:HintAssist.Hint="Descrição *" Text="{Binding Descricao}" />
-            <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                     materialDesign:HintAssist.Hint="Observações (opcional)" AcceptsReturn="True"
-                     TextWrapping="Wrap" MinLines="2" VerticalContentAlignment="Top"
+            <Border Margin="0,10,0,0"
+                    Padding="12"
+                    Background="#FFF8E1"
+                    BorderBrush="#FDE68A"
+                    BorderThickness="1"
+                    CornerRadius="8">
+
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="InformationOutline"
+                                             Width="18"
+                                             Height="18"
+                                             Foreground="#B45309"
+                                             Margin="0,0,8,0"
+                                             VerticalAlignment="Top" />
+
+                    <TextBlock FontSize="11.5"
+                               Foreground="#92400E"
+                               TextWrapping="Wrap"
+                               Text="A capa é onde a fatura fica arquivada (Grupo e Bar têm numerações separadas). O número sugerido é o seguinte da capa." />
+                </StackPanel>
+            </Border>
+
+            <TextBox Margin="0,16,0,0"
+                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     materialDesign:HintAssist.Hint="Descrição *"
+                     Text="{Binding Descricao}" />
+
+            <TextBox Margin="0,16,0,0"
+                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     materialDesign:HintAssist.Hint="Observações (opcional)"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinLines="2"
+                     VerticalContentAlignment="Top"
                      Text="{Binding Observacoes}" />
 
-            <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,12,0,0" />
+            <TextBlock Text="{Binding Erro}"
+                       Foreground="#C62828"
+                       TextWrapping="Wrap"
+                       Margin="0,12,0,0" />
+
         </StackPanel>
 
         <v:ModalShell.Rodape>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Cancelar" Style="{StaticResource GdrBtnText}"
+
+                <Button Content="Cancelar"
+                        Style="{StaticResource GdrBtnText}"
                         Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
                     <Button.CommandParameter>
                         <sys:Boolean>False</sys:Boolean>
                     </Button.CommandParameter>
                 </Button>
-                <Button Margin="10,0,0,0" IsDefault="True" Style="{StaticResource GdrBtnWarning}"
+
+                <Button Margin="10,0,0,0"
+                        IsDefault="True"
+                        Style="{StaticResource GdrBtnWarning}"
                         Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
                     <Button.CommandParameter>
                         <sys:Boolean>True</sys:Boolean>
                     </Button.CommandParameter>
+
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Check" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding TextoBotao}" Margin="6,0,0,0" />
+                        <materialDesign:PackIcon Kind="Check"
+                                                 VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding TextoBotao}"
+                                   Margin="6,0,0,0" />
                     </StackPanel>
                 </Button>
+
             </StackPanel>
         </v:ModalShell.Rodape>
+
     </v:ModalShell>
 </UserControl>

@@ -4,89 +4,235 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              xmlns:v="clr-namespace:Gdrc.Desktop.Views">
-    <v:ModalShell Titulo="{Binding Titulo}" Subtitulo="Dados do sócio na base de dados da Secretaria."
-                  Cor="#1976D2" Largura="680">
+
+    <v:ModalShell Titulo="{Binding Titulo}"
+                  Subtitulo="Dados do sócio na base de dados da Secretaria."
+                  Cor="#1976D2"
+                  Largura="700">
+
         <StackPanel>
+
+            <!-- IDENTIFICAÇÃO -->
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <materialDesign:PackIcon Kind="AccountDetails"
+                                             Width="19"
+                                             Height="19"
+                                             Foreground="#1976D2"
+                                             VerticalAlignment="Center"/>
+                <TextBlock Text="Identificação"
+                               FontWeight="Bold"
+                               FontSize="14"
+                               Foreground="#0F172A"
+                               Margin="9,0,0,0"
+                               VerticalAlignment="Center"/>
+            </StackPanel>
+
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="130" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="115"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="155"/>
                 </Grid.ColumnDefinitions>
-                <TextBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         materialDesign:HintAssist.Hint="Nº sócio *" Text="{Binding Numero}" />
-                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         materialDesign:HintAssist.Hint="Nome completo *" Text="{Binding Nome}" />
-                <DatePicker Grid.Column="4" Style="{StaticResource MaterialDesignOutlinedDatePicker}"
-                            materialDesign:HintAssist.Hint="Data de inscrição *"
-                            SelectedDate="{Binding DataInscricao}" />
+
+                <TextBox Grid.Column="0"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Nº sócio *"
+                             Text="{Binding Numero}"/>
+
+                <TextBox Grid.Column="2"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Nome completo *"
+                             Text="{Binding Nome}"/>
+
+                <DatePicker Grid.Column="4"
+                                Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                                materialDesign:HintAssist.Hint="Data inscrição *"
+                                SelectedDate="{Binding DataInscricao}"/>
             </Grid>
 
-            <Grid Margin="0,14,0,0">
+            <Border Height="1"
+                        Background="#E2E8F0"
+                        Margin="0,20,0,16"/>
+
+            <!-- CONTACTOS -->
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <materialDesign:PackIcon Kind="CardAccountPhone"
+                                             Width="19"
+                                             Height="19"
+                                             Foreground="#1976D2"
+                                             VerticalAlignment="Center"/>
+                <TextBlock Text="Contactos"
+                               FontWeight="Bold"
+                               FontSize="14"
+                               Foreground="#0F172A"
+                               Margin="9,0,0,0"
+                               VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         materialDesign:HintAssist.Hint="Telemóvel / contacto" Text="{Binding Telemovel}" />
-                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         materialDesign:HintAssist.Hint="Email" Text="{Binding Email}" />
+
+                <TextBox Grid.Column="0"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Telemóvel / contacto"
+                             Text="{Binding Telemovel}"/>
+
+                <TextBox Grid.Column="2"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Email"
+                             Text="{Binding Email}"/>
             </Grid>
 
-            <Border Margin="0,14,0,0" Padding="14,12" CornerRadius="8" Background="#F8FAFC"
-                    BorderBrush="#E2E8F0" BorderThickness="1">
+            <TextBox Margin="0,14,0,0"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Morada"
+                         Text="{Binding Morada}"/>
+
+            <Border Height="1"
+                        Background="#E2E8F0"
+                        Margin="0,20,0,16"/>
+
+            <!-- ESTADO -->
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <materialDesign:PackIcon Kind="AccountCheckOutline"
+                                             Width="19"
+                                             Height="19"
+                                             Foreground="#1976D2"
+                                             VerticalAlignment="Center"/>
+                <TextBlock Text="Estado do associado"
+                               FontWeight="Bold"
+                               FontSize="14"
+                               Foreground="#0F172A"
+                               Margin="9,0,0,0"
+                               VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Border Padding="14,13"
+                        CornerRadius="9"
+                        Background="#F8FAFC"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1">
+
                 <WrapPanel>
-                    <CheckBox Content="Sócio ativo" IsChecked="{Binding Ativo}" Margin="0,0,28,0" />
-                    <CheckBox Content="Cartão físico entregue" IsChecked="{Binding CartaoEntregue}"
-                              IsEnabled="{Binding Ativo}" />
+                    <CheckBox Content="Sócio ativo"
+                                  IsChecked="{Binding Ativo}"
+                                  Margin="0,0,30,0"
+                                  VerticalAlignment="Center"/>
+
+                    <CheckBox Content="Cartão físico entregue"
+                                  IsChecked="{Binding CartaoEntregue}"
+                                  IsEnabled="{Binding Ativo}"
+                                  VerticalAlignment="Center"/>
                 </WrapPanel>
             </Border>
-            <Grid Margin="0,14,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="14" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <ComboBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                          materialDesign:HintAssist.Hint="Modalidade de pagamento"
-                          ItemsSource="{Binding Modalidades}" SelectedItem="{Binding Modalidade}" />
-                <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                         materialDesign:HintAssist.Hint="Vale a partir do ano"
-                         Text="{Binding AnoModalidade}" />
-            </Grid>
-            <TextBlock Margin="2,4,0,0" FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap"
-                       Text="{Binding HistoricoModalidade}" />
-            <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                     materialDesign:HintAssist.Hint="Morada" Text="{Binding Morada}" />
-            <TextBox Margin="0,14,0,0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                     materialDesign:HintAssist.Hint="Observações" AcceptsReturn="True" TextWrapping="Wrap"
-                     MinLines="3" VerticalContentAlignment="Top" Text="{Binding Observacoes}" />
 
-            <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,12,0,0" />
+            <Border Height="1"
+                        Background="#E2E8F0"
+                        Margin="0,20,0,16"/>
+
+            <!-- MODALIDADE -->
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <materialDesign:PackIcon Kind="CalendarCheckOutline"
+                                             Width="19"
+                                             Height="19"
+                                             Foreground="#1976D2"
+                                             VerticalAlignment="Center"/>
+                <TextBlock Text="Modalidade de pagamento"
+                               FontWeight="Bold"
+                               FontSize="14"
+                               Foreground="#0F172A"
+                               Margin="9,0,0,0"
+                               VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <ComboBox Grid.Column="0"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              materialDesign:HintAssist.Hint="Modalidade de pagamento"
+                              ItemsSource="{Binding Modalidades}"
+                              SelectedItem="{Binding Modalidade}"/>
+
+                <TextBox Grid.Column="2"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Vale a partir do ano"
+                             Text="{Binding AnoModalidade}"/>
+            </Grid>
+
+            <TextBlock Text="{Binding HistoricoModalidade}"
+                           Margin="3,7,0,0"
+                           FontSize="11.5"
+                           Foreground="#64748B"
+                           TextWrapping="Wrap"/>
+
+            <!-- OBSERVAÇÕES -->
+
+            <TextBox Margin="0,18,0,0"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Observações"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinLines="3"
+                         VerticalContentAlignment="Top"
+                         Text="{Binding Observacoes}"/>
+
+            <!-- ERRO -->
+
+            <TextBlock Text="{Binding Erro}"
+                           Foreground="#C62828"
+                           TextWrapping="Wrap"
+                           Margin="0,12,0,0"/>
+
         </StackPanel>
+
+        <!-- RODAPÉ -->
 
         <v:ModalShell.Rodape>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Cancelar" Style="{StaticResource GdrBtnText}"
+
+                <Button Content="Cancelar"
+                        Style="{StaticResource GdrBtnText}"
                         Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
                     <Button.CommandParameter>
                         <sys:Boolean>False</sys:Boolean>
                     </Button.CommandParameter>
                 </Button>
-                <Button Margin="10,0,0,0" IsDefault="True" Style="{StaticResource GdrBtn}"
+
+                <Button Margin="10,0,0,0"
+                        IsDefault="True"
+                        Style="{StaticResource GdrBtn}"
                         Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}">
+
                     <Button.CommandParameter>
                         <sys:Boolean>True</sys:Boolean>
                     </Button.CommandParameter>
+
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Check" VerticalAlignment="Center" />
-                        <TextBlock Text="Guardar sócio" Margin="6,0,0,0" />
+                        <materialDesign:PackIcon Kind="ContentSave"
+                                                 Width="17"
+                                                 Height="17"
+                                                 Margin="0,0,7,0"/>
+                        <TextBlock Text="Guardar sócio"/>
                     </StackPanel>
                 </Button>
+
             </StackPanel>
         </v:ModalShell.Rodape>
+
     </v:ModalShell>
 </UserControl>

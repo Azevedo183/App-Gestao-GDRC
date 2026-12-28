@@ -12,146 +12,346 @@
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
-        <!-- Botões da barra lateral -->
+
+        <!-- ================================================= -->
+        <!-- NAVEGAÇÃO LATERAL                                  -->
+        <!-- ================================================= -->
+
         <Style x:Key="NavButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#C9D3F0" />
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="Height" Value="44" />
-            <Setter Property="Padding" Value="20,0" />
-            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#B8C5E5"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="Transparent">
-                            <ContentPresenter Margin="{TemplateBinding Padding}"
-                                              HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <Border x:Name="ButtonBackground"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"/>
                         </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBackground"
+                                        Property="Background"
+                                        Value="#26345F"/>
+                                <Setter Property="Foreground"
+                                        Value="White"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBackground"
+                                        Property="Background"
+                                        Value="#304477"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+
+                            <DataTrigger Binding="{Binding Ativo}" Value="True">
+                                <Setter TargetName="ButtonBackground"
+                                        Property="Background"
+                                        Value="#243C70"/>
+                                <Setter Property="Foreground"
+                                        Value="White"/>
+                                <Setter Property="FontWeight"
+                                        Value="SemiBold"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Ativo}" Value="True">
-                    <Setter Property="Foreground" Value="White" />
-                    <Setter Property="FontWeight" Value="SemiBold" />
-                </DataTrigger>
-            </Style.Triggers>
         </Style>
 
-        <!-- Cada ViewModel é mostrado com a sua View -->
+        <!-- Cabeçalho das secções do menu -->
+        <Style x:Key="NavSectionTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#7183B2"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="20,20,0,7"/>
+        </Style>
+
+        <!-- ================================================= -->
+        <!-- DATA TEMPLATES                                    -->
+        <!-- ================================================= -->
+
         <DataTemplate DataType="{x:Type vm:InicioViewModel}">
-            <views:InicioView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SociosViewModel}">
-            <views:SociosView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:DefinicoesViewModel}">
-            <views:DefinicoesView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SocioFormViewModel}">
-            <views:SocioFormView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:FichaSocioViewModel}">
-            <views:FichaSocioView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:QuotaFormViewModel}">
-            <views:QuotaFormView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:TesourariaCentralViewModel}">
-            <views:TesourariaCentralView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:RelatoriosViewModel}">
-            <views:RelatoriosView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:ReceitaFormViewModel}">
-            <views:ReceitaFormView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:TransferenciaFormViewModel}">
-            <views:TransferenciaFormView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:DespesaFormViewModel}">
-            <views:DespesaFormView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:FechoBarFormViewModel}">
-            <views:FechoBarFormView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:ReciboReceitaFormViewModel}">
-            <views:ReciboReceitaFormView />
+            <views:InicioView/>
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:SociosViewModel}">
+            <views:SociosView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:DefinicoesViewModel}">
+            <views:DefinicoesView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:SocioFormViewModel}">
+            <views:SocioFormView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:FichaSocioViewModel}">
+            <views:FichaSocioView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:QuotaFormViewModel}">
+            <views:QuotaFormView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:TesourariaCentralViewModel}">
+            <views:TesourariaCentralView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:RelatoriosViewModel}">
+            <views:RelatoriosView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ReceitaFormViewModel}">
+            <views:ReceitaFormView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:TransferenciaFormViewModel}">
+            <views:TransferenciaFormView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:DespesaFormViewModel}">
+            <views:DespesaFormView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:FechoBarFormViewModel}">
+            <views:FechoBarFormView/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:ReciboReceitaFormViewModel}">
+            <views:ReciboReceitaFormView/>
+        </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:EmBreveViewModel}">
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Titulo}" HorizontalAlignment="Center"
-                           Style="{StaticResource MaterialDesignHeadline4TextBlock}" />
-                <TextBlock Text="Esta secção vem nos próximos passos." Opacity="0.7"
-                           HorizontalAlignment="Center" Margin="0,8,0,0" />
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <TextBlock Text="{Binding Titulo}"
+                           HorizontalAlignment="Center"
+                           Style="{StaticResource MaterialDesignHeadline4TextBlock}"/>
+
+                <TextBlock Text="Esta secção vem nos próximos passos."
+                           Opacity="0.7"
+                           HorizontalAlignment="Center"
+                           Margin="0,8,0,0"/>
             </StackPanel>
         </DataTemplate>
+
     </Window.Resources>
 
-    <materialDesign:DialogHost Identifier="Principal" DialogTheme="Inherit" DialogMargin="0">
-        <Grid>
+    <materialDesign:DialogHost Identifier="Principal"
+                               DialogTheme="Inherit"
+                               DialogMargin="0">
+
+        <Grid Background="#F8FAFC">
+
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="250" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Barra lateral -->
-            <Border Grid.Column="0" Background="#121A40">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,24,16,28">
-                        <Image Source="/Assets/logo.png" Width="46" Height="54"
-                               RenderOptions.BitmapScalingMode="HighQuality" />
-                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="G.D.R. CEPÕES" Foreground="White" FontWeight="Bold" FontSize="17" />
-                            <TextBlock Text="Gestão do Grupo" Foreground="#9FB0DD" FontSize="12" />
+            <!-- ================================================= -->
+            <!-- SIDEBAR                                           -->
+            <!-- ================================================= -->
+
+            <Border Grid.Column="0"
+                    Background="#121A40">
+
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- LOGÓTIPO E IDENTIDADE -->
+
+                    <StackPanel Grid.Row="0"
+                                Margin="22,26,18,24">
+
+                        <StackPanel Orientation="Horizontal">
+
+                            <Border Width="46"
+                                    Height="50"
+                                    CornerRadius="9"
+                                    Background="#FFFFFF"
+                                    Padding="3">
+
+                                <Image Source="/Assets/logo.png"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border>
+
+                            <StackPanel Margin="12,0,0,0"
+                                        VerticalAlignment="Center">
+
+                                <TextBlock Text="G.D.R. CEPÕES"
+                                           Foreground="White"
+                                           FontWeight="Bold"
+                                           FontSize="16"/>
+
+                                <TextBlock Text="GESTÃO DO GRUPO"
+                                           Foreground="#8FA3D5"
+                                           FontSize="9"
+                                           FontWeight="SemiBold"
+                                           Margin="0,4,0,0"/>
+
+                            </StackPanel>
+
                         </StackPanel>
+
+                        <Border Height="1"
+                                Background="#29365E"
+                                Margin="0,24,0,0"/>
+
                     </StackPanel>
 
-                    <TextBlock DockPanel.Dock="Bottom" Text="Desenvolvido por Armando Azevedo" Foreground="#6F82B8"
-                               FontSize="11" Margin="24,0,0,18" />
-                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Versao}" Foreground="#6F82B8"
-           FontSize="11" Margin="24,0,0,0" />
+                    <!-- MENU DE NAVEGAÇÃO -->
 
-                    <ItemsControl ItemsSource="{Binding Menu}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Margin="14,3" CornerRadius="8">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Background" Value="Transparent" />
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#1D2859" />
-                                                </Trigger>
-                                                <!-- Vem depois: o item ativo ganha ao "rato por cima" -->
-                                                <DataTrigger Binding="{Binding Ativo}" Value="True">
-                                                    <Setter Property="Background" Value="#009BF7" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <Button Style="{StaticResource NavButton}"
-                                            Command="{Binding DataContext.NavegarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                            CommandParameter="{Binding Destino}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="{Binding Icone}" Width="20" Height="20"
-                                                                     VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding Titulo}" Margin="14,0,0,0"
-                                                       VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </Button>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </DockPanel>
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+
+                        <ItemsControl ItemsSource="{Binding Menu}">
+
+                            <ItemsControl.ItemTemplate>
+
+                                <DataTemplate>
+
+                                    <Border Margin="12,3"
+                                            CornerRadius="9">
+
+                                        <Grid>
+
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="4"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Indicador ativo -->
+
+                                            <Border Grid.Column="0"
+                                                    Background="Transparent"
+                                                    CornerRadius="3">
+
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background"
+                                                                Value="Transparent"/>
+
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Ativo}"
+                                                                         Value="True">
+                                                                <Setter Property="Background"
+                                                                        Value="#009BF7"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+
+                                            </Border>
+
+                                            <!-- Botão -->
+
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource NavButton}"
+                                                    Command="{Binding DataContext.NavegarCommand,
+                                                        RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding Destino}">
+
+                                                <StackPanel Orientation="Horizontal">
+
+                                                    <materialDesign:PackIcon
+                                                        Kind="{Binding Icone}"
+                                                        Width="20"
+                                                        Height="20"
+                                                        VerticalAlignment="Center"/>
+
+                                                    <TextBlock Text="{Binding Titulo}"
+                                                               Margin="13,0,0,0"
+                                                               VerticalAlignment="Center"/>
+
+                                                </StackPanel>
+
+                                            </Button>
+
+                                        </Grid>
+
+                                    </Border>
+
+                                </DataTemplate>
+
+                            </ItemsControl.ItemTemplate>
+
+                        </ItemsControl>
+
+                    </ScrollViewer>
+
+                    <!-- RODAPÉ -->
+
+                    <StackPanel Grid.Row="2"
+                                Margin="20,12,20,20">
+
+                        <Border Height="1"
+                                Background="#29365E"
+                                Margin="0,0,0,16"/>
+
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+
+                            <materialDesign:PackIcon Kind="InformationOutline"
+                                                     Foreground="#7183B2"
+                                                     Width="14"
+                                                     Height="14"
+                                                     VerticalAlignment="Center"/>
+
+                            <TextBlock Text="{Binding Versao}"
+                                       Foreground="#8FA3D5"
+                                       FontSize="11"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"/>
+
+                        </StackPanel>
+
+                        <TextBlock Text="Desenvolvido por Armando Azevedo"
+                                   Foreground="#64769F"
+                                   FontSize="10"
+                                   Margin="22,7,0,0"/>
+
+                    </StackPanel>
+
+                </Grid>
+
             </Border>
 
-            <!-- Conteúdo -->
-            <Grid Grid.Column="1" Background="#F4F6F9">
-                <ContentControl Content="{Binding PaginaAtual}" />
+            <!-- ================================================= -->
+            <!-- CONTEÚDO PRINCIPAL                                -->
+            <!-- ================================================= -->
+
+            <Grid Grid.Column="1"
+                  Background="#F8FAFC">
+
+                <ContentControl Content="{Binding PaginaAtual}"/>
+
             </Grid>
+
         </Grid>
+
     </materialDesign:DialogHost>
+
 </Window>

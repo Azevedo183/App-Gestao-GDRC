@@ -2,14 +2,26 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+
         <StackPanel Margin="32,26">
-            <TextBlock Text="Configurações" Style="{StaticResource GdrTituloPagina}" />
-            <TextBlock Text="Quotas anuais, contas, cópias de segurança, dados e atualizações"
-                       Style="{StaticResource GdrSubtituloPagina}" />
+
+            <!-- Cabeçalho -->
+            <StackPanel>
+                <TextBlock Text="Configurações"
+                           Style="{StaticResource GdrTituloPagina}" />
+
+                <TextBlock Text="Quotas anuais, contas, cópias de segurança, dados e atualizações"
+                           Style="{StaticResource GdrSubtituloPagina}" />
+            </StackPanel>
 
             <!-- Quotas por ano -->
-            <materialDesign:Card Margin="0,20,0,0" Padding="22,18" UniformCornerRadius="10">
+            <materialDesign:Card Margin="0,20,0,0"
+                                 Padding="22,18"
+                                 UniformCornerRadius="10">
+
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.2*" />
@@ -18,55 +30,107 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Quotas por ano" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
-                        <TextBlock TextWrapping="Wrap" Style="{StaticResource GdrKpiNota}" Margin="0,2,0,14"
-                                   Text="Quota anual e, para quem paga por mês, a quota mensal e o mês em que ela começa a contar nesse ano (por exemplo agosto = 8). Um ano sem valor próprio usa o do último ano definido. Clica numa linha da tabela para a editar. Alterar um ano passado recalcula as dívidas desse ano." />
+
+                        <TextBlock Text="Quotas por ano"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A" />
+
+                        <TextBlock Text="Define a quota anual e, para quem paga mensalmente, o valor mensal e o mês em que começa a contar nesse ano (por exemplo, agosto = 8). Um ano sem valor próprio utiliza o valor do último ano definido. Clica numa linha da tabela para a editar. Alterar um ano passado recalcula as dívidas desse ano."
+                                   TextWrapping="Wrap"
+                                   Style="{StaticResource GdrKpiNota}"
+                                   Margin="0,4,0,16" />
+
                         <WrapPanel>
-                            <TextBox Width="100" Margin="0,0,12,12"
+                            <TextBox Width="100"
+                                     Margin="0,0,12,12"
                                      Style="{StaticResource MaterialDesignOutlinedTextBox}"
                                      materialDesign:HintAssist.Hint="Ano"
                                      Text="{Binding NovoAno, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBox Width="130" Margin="0,0,12,12"
+
+                            <TextBox Width="130"
+                                     Margin="0,0,12,12"
                                      Style="{StaticResource MaterialDesignOutlinedTextBox}"
                                      materialDesign:HintAssist.Hint="Anual (€)"
                                      Text="{Binding NovoValor, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBox Width="130" Margin="0,0,12,12"
+
+                            <TextBox Width="130"
+                                     Margin="0,0,12,12"
                                      Style="{StaticResource MaterialDesignOutlinedTextBox}"
                                      materialDesign:HintAssist.Hint="Mensal (€)"
                                      Text="{Binding NovoValorMensal, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBox Width="130" Margin="0,0,12,12"
+
+                            <TextBox Width="130"
+                                     Margin="0,0,12,12"
                                      Style="{StaticResource MaterialDesignOutlinedTextBox}"
                                      materialDesign:HintAssist.Hint="Mês de início (1-12)"
                                      Text="{Binding NovoMesInicio, UpdateSourceTrigger=PropertyChanged}" />
                         </WrapPanel>
-                        <Button Content="Guardar quota do ano" Style="{StaticResource GdrBtn}"
-                                HorizontalAlignment="Left" Command="{Binding DefinirCommand}" />
-                        <TextBlock Text="{Binding Erro}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+                        <Button Style="{StaticResource GdrBtn}"
+                                HorizontalAlignment="Left"
+                                Command="{Binding DefinirCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ContentSaveOutline"
+                                                         VerticalAlignment="Center" />
+                                <TextBlock Text="Guardar quota do ano"
+                                           Margin="6,0,0,0" />
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Text="{Binding Erro}"
+                                   Foreground="#C62828"
+                                   TextWrapping="Wrap"
+                                   Margin="0,10,0,0" />
                     </StackPanel>
 
-                    <DataGrid Grid.Column="2" ItemsSource="{Binding Quotas}"
+                    <DataGrid Grid.Column="2"
+                              ItemsSource="{Binding Quotas}"
                               SelectedItem="{Binding QuotaSelecionada}"
-                              Style="{StaticResource GdrDataGrid}" MaxHeight="260" VerticalAlignment="Top">
+                              Style="{StaticResource GdrDataGrid}"
+                              MaxHeight="280"
+                              VerticalAlignment="Top">
+
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Ano" Width="70" Binding="{Binding Ano}" />
-                            <DataGridTextColumn Header="Anual" Width="*"
+                            <DataGridTextColumn Header="Ano"
+                                                Width="65"
+                                                Binding="{Binding Ano}" />
+
+                            <DataGridTextColumn Header="Anual"
+                                                Width="*"
                                                 Binding="{Binding Valor, StringFormat={}{0:C2}}"
                                                 HeaderStyle="{StaticResource GdrColHeaderDireita}"
                                                 ElementStyle="{StaticResource GdrCelulaDireita}" />
-                            <DataGridTextColumn Header="Mensal" Width="*" Binding="{Binding MensalTexto}"
+
+                            <DataGridTextColumn Header="Mensal"
+                                                Width="*"
+                                                Binding="{Binding MensalTexto}"
                                                 HeaderStyle="{StaticResource GdrColHeaderDireita}"
                                                 ElementStyle="{StaticResource GdrCelulaDireita}" />
-                            <DataGridTextColumn Header="Mensal desde" Width="*" Binding="{Binding InicioTexto}" />
+
+                            <DataGridTextColumn Header="Mensal desde"
+                                                Width="*"
+                                                Binding="{Binding InicioTexto}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
             </materialDesign:Card>
+
             <!-- Contas -->
-            <materialDesign:Card Margin="0,16,0,0" Padding="22,18" UniformCornerRadius="10">
+            <materialDesign:Card Margin="0,16,0,0"
+                                 Padding="22,18"
+                                 UniformCornerRadius="10">
                 <StackPanel>
-                    <TextBlock Text="Contas do clube" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
-                    <TextBlock Style="{StaticResource GdrKpiNota}" TextWrapping="Wrap" Margin="0,2,0,14"
-                               Text="Onde está o dinheiro do clube: Banco, Caixa Clube, Bar Principal, Bar do Campo… O saldo atual é o saldo inicial mais todos os movimentos." />
+
+                    <TextBlock Text="Contas do clube"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Foreground="#0F172A" />
+
+                    <TextBlock Text="Onde está o dinheiro do clube: Banco, Caixa Clube, Bar Principal, Bar do Campo, entre outras. O saldo atual resulta do saldo inicial mais todos os movimentos."
+                               Style="{StaticResource GdrKpiNota}"
+                               TextWrapping="Wrap"
+                               Margin="0,3,0,16" />
 
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
@@ -76,47 +140,74 @@
                             <ColumnDefinition Width="12" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+
+                        <TextBox Grid.Column="0"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
                                  materialDesign:HintAssist.Hint="Nome da nova conta"
                                  Text="{Binding NovaContaNome, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBox Grid.Column="2" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+
+                        <TextBox Grid.Column="2"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
                                  materialDesign:HintAssist.Hint="Saldo inicial (€)"
                                  Text="{Binding NovaContaSaldo, UpdateSourceTrigger=PropertyChanged}" />
-                        <Button Grid.Column="4" Style="{StaticResource GdrBtn}" VerticalAlignment="Center"
+
+                        <Button Grid.Column="4"
+                                Style="{StaticResource GdrBtn}"
+                                VerticalAlignment="Center"
                                 Command="{Binding AdicionarContaCommand}">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" />
-                                <TextBlock Text="Adicionar conta" Margin="6,0,0,0" />
+                                <materialDesign:PackIcon Kind="Plus"
+                                                         VerticalAlignment="Center" />
+                                <TextBlock Text="Adicionar conta"
+                                           Margin="6,0,0,0" />
                             </StackPanel>
                         </Button>
                     </Grid>
-                    <TextBlock Text="{Binding ErroConta}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,0,0,8" />
 
-                    <DataGrid ItemsSource="{Binding Contas}" Style="{StaticResource GdrDataGrid}">
+                    <TextBlock Text="{Binding ErroConta}"
+                               Foreground="#C62828"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,8" />
+
+                    <DataGrid ItemsSource="{Binding Contas}"
+                              Style="{StaticResource GdrDataGrid}">
+
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Nome da conta" Width="*" Binding="{Binding Nome}">
+
+                            <DataGridTextColumn Header="Nome da conta"
+                                                Width="*"
+                                                Binding="{Binding Nome}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="FontWeight"
+                                                Value="SemiBold" />
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="Saldo inicial" Width="160"
+
+                            <DataGridTextColumn Header="Saldo inicial"
+                                                Width="160"
                                                 Binding="{Binding SaldoInicial, StringFormat={}{0:C2}}"
                                                 HeaderStyle="{StaticResource GdrColHeaderDireita}"
                                                 ElementStyle="{StaticResource GdrCelulaDireita}" />
-                            <DataGridTemplateColumn Header="Saldo atual" Width="160" SortMemberPath="SaldoAtual"
+
+                            <DataGridTemplateColumn Header="Saldo atual"
+                                                    Width="160"
+                                                    SortMemberPath="SaldoAtual"
                                                     HeaderStyle="{StaticResource GdrColHeaderDireita}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding SaldoAtual, StringFormat={}{0:C2}}"
-                                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center"
                                                    FontWeight="Bold">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Negativo}" Value="True">
-                                                            <Setter Property="Foreground" Value="#C62828" />
+                                                        <DataTrigger Binding="{Binding Negativo}"
+                                                                     Value="True">
+                                                            <Setter Property="Foreground"
+                                                                    Value="#C62828" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -125,41 +216,74 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
+
                         </DataGrid.Columns>
                     </DataGrid>
                 </StackPanel>
             </materialDesign:Card>
 
             <!-- Cópias de segurança -->
-            <materialDesign:Card Margin="0,16,0,0" Padding="22,18" UniformCornerRadius="10">
+            <materialDesign:Card Margin="0,16,0,0"
+                                 Padding="22,18"
+                                 UniformCornerRadius="10">
                 <StackPanel>
-                    <TextBlock Text="Cópias de segurança" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
-                    <TextBlock Style="{StaticResource GdrKpiNota}" TextWrapping="Wrap" Margin="0,2,0,2"
-                               Text="A app guarda uma cópia automática ao fechar (no máximo uma por dia) e outra antes de qualquer atualização. Escolhe uma pasta fora deste computador (Google Drive para computador, disco externo ou pen) para a cópia sobreviver a uma avaria do PC." />
-                    <TextBlock Text="{Binding UltimaCopia}" Style="{StaticResource GdrKpiNota}" FontWeight="SemiBold"
-                               Margin="0,0,0,12" />
 
-                    <TextBox Text="{Binding PastaCopias, Mode=OneWay}" IsReadOnly="True"
+                    <TextBlock Text="Cópias de segurança"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Foreground="#0F172A" />
+
+                    <TextBlock Text="A aplicação guarda uma cópia automática ao fechar (no máximo uma por dia) e outra antes de qualquer atualização. Escolhe uma pasta fora deste computador (Google Drive para computador, disco externo ou pen) para proteger os dados em caso de avaria."
+                               Style="{StaticResource GdrKpiNota}"
+                               TextWrapping="Wrap"
+                               Margin="0,3,0,8" />
+
+                    <TextBlock Text="{Binding UltimaCopia}"
+                               Style="{StaticResource GdrKpiNota}"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,14" />
+
+                    <TextBox Text="{Binding PastaCopias, Mode=OneWay}"
+                             IsReadOnly="True"
                              Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             materialDesign:HintAssist.Hint="Pasta das cópias" Margin="0,0,0,12" />
+                             materialDesign:HintAssist.Hint="Pasta das cópias"
+                             Margin="0,0,0,12" />
 
                     <WrapPanel>
-                        <Button Content="Fazer cópia agora" Margin="0,0,8,8" Style="{StaticResource GdrBtn}"
+                        <Button Content="Fazer cópia agora"
+                                Margin="0,0,8,8"
+                                Style="{StaticResource GdrBtn}"
                                 Command="{Binding FazerCopiaCommand}" />
-                        <Button Content="Escolher pasta…" Margin="0,0,8,8" Style="{StaticResource GdrBtnOutline}"
+
+                        <Button Content="Escolher pasta…"
+                                Margin="0,0,8,8"
+                                Style="{StaticResource GdrBtnOutline}"
                                 Command="{Binding EscolherPastaCommand}" />
-                        <Button Content="Abrir pasta" Margin="0,0,8,8" Style="{StaticResource GdrBtnOutline}"
+
+                        <Button Content="Abrir pasta"
+                                Margin="0,0,8,8"
+                                Style="{StaticResource GdrBtnOutline}"
                                 Command="{Binding AbrirPastaCommand}" />
-                        <Button Content="Restaurar…" Margin="0,0,8,8" Style="{StaticResource GdrBtnDangerOutline}"
+
+                        <Button Content="Restaurar…"
+                                Margin="0,0,8,8"
+                                Style="{StaticResource GdrBtnDangerOutline}"
                                 Command="{Binding RestaurarCommand}" />
                     </WrapPanel>
 
-                    <TextBlock Text="{Binding ErroCopias}" Foreground="#C62828" TextWrapping="Wrap" Margin="0,4,0,0" />
-                    <TextBlock Text="{Binding MensagemCopias}" Foreground="#2E7D32" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding ErroCopias}"
+                               Foreground="#C62828"
+                               TextWrapping="Wrap"
+                               Margin="0,4,0,0" />
+
+                    <TextBlock Text="{Binding MensagemCopias}"
+                               Foreground="#2E7D32"
+                               TextWrapping="Wrap"
+                               Margin="0,4,0,0" />
                 </StackPanel>
             </materialDesign:Card>
 
-            <!-- Importação + Atualizações -->
+            <!-- Importação e atualizações -->
             <Grid Margin="0,16,0,24">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -167,37 +291,69 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <materialDesign:Card Grid.Column="0" Padding="22,18" UniformCornerRadius="10"
+                <!-- Importação -->
+                <materialDesign:Card Grid.Column="0"
+                                     Padding="22,18"
+                                     UniformCornerRadius="10"
                                      VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Text="Importação do Baserow" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
-                        <TextBlock Style="{StaticResource GdrKpiNota}" TextWrapping="Wrap" Margin="0,2,0,12"
-                                   Text="Traz o histórico completo (sócios, quotas, despesas, bar, receitas e transferências). Escolhe a pasta com os 7 ficheiros CSV (o das despesas tem de se chamar despesas.csv). Só funciona numa base de dados vazia." />
 
-                        <TextBlock Text="Pasta escolhida" Opacity="0.6" FontSize="12" />
-                        <TextBlock Text="{Binding PastaImportacao}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="Importação do Baserow"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A" />
 
-                        <WrapPanel Margin="0,12,0,0">
-                            <Button Content="Escolher pasta…" Margin="0,0,8,8" Style="{StaticResource GdrBtnOutline}"
+                        <TextBlock Text="Importa o histórico completo (sócios, quotas, despesas, bar, receitas e transferências). Escolhe a pasta com os 7 ficheiros CSV. O ficheiro das despesas tem de se chamar despesas.csv. Só funciona numa base de dados vazia."
+                                   Style="{StaticResource GdrKpiNota}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,3,0,14" />
+
+                        <TextBlock Text="Pasta escolhida"
+                                   Opacity="0.65"
+                                   FontSize="12" />
+
+                        <TextBlock Text="{Binding PastaImportacao}"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Margin="0,3,0,0" />
+
+                        <WrapPanel Margin="0,14,0,0">
+                            <Button Content="Escolher pasta…"
+                                    Margin="0,0,8,8"
+                                    Style="{StaticResource GdrBtnOutline}"
                                     Command="{Binding EscolherPastaImportacaoCommand}" />
-                            <Button Content="Importar" Margin="0,0,8,8" Style="{StaticResource GdrBtn}"
+
+                            <Button Content="Importar"
+                                    Margin="0,0,8,8"
+                                    Style="{StaticResource GdrBtn}"
                                     Command="{Binding ImportarCommand}" />
-                            <Button Content="Apagar dados…" Margin="0,0,8,8"
+
+                            <Button Content="Apagar dados…"
+                                    Margin="0,0,8,8"
                                     Style="{StaticResource GdrBtnDangerOutline}"
                                     Command="{Binding ApagarTudoCommand}" />
                         </WrapPanel>
 
-                        <TextBlock Text="{Binding ErroImportacao}" Foreground="#C62828" TextWrapping="Wrap"
+                        <TextBlock Text="{Binding ErroImportacao}"
+                                   Foreground="#C62828"
+                                   TextWrapping="Wrap"
                                    Margin="0,4,0,0" />
 
-                        <TextBox Text="{Binding ResultadoImportacao, Mode=OneWay}" IsReadOnly="True"
-                                 AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas"
-                                 MaxHeight="340" VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                        <TextBox Text="{Binding ResultadoImportacao, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 FontFamily="Consolas"
+                                 MaxHeight="340"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Margin="0,10,0,0">
                             <TextBox.Style>
-                                <Style TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+                                <Style TargetType="TextBox"
+                                       BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
                                     <Style.Triggers>
                                         <Trigger Property="Text" Value="">
-                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Setter Property="Visibility"
+                                                    Value="Collapsed" />
                                         </Trigger>
                                     </Style.Triggers>
                                 </Style>
@@ -206,29 +362,55 @@
                     </StackPanel>
                 </materialDesign:Card>
 
-                <materialDesign:Card Grid.Column="2" Padding="22,18" UniformCornerRadius="10"
+                <!-- Atualizações -->
+                <materialDesign:Card Grid.Column="2"
+                                     Padding="22,18"
+                                     UniformCornerRadius="10"
                                      VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Text="Atualização do sistema" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
-                        <TextBlock Style="{StaticResource GdrKpiNota}" TextWrapping="Wrap" Margin="0,2,0,12"
-                                   Text="A app procura sozinha novas versões quando arranca. Os dados não são afetados e é guardada uma cópia de segurança antes de atualizar." />
 
-                        <TextBlock Text="Versão instalada" Opacity="0.6" FontSize="12" />
-                        <TextBlock Text="{Binding VersaoAtual}" FontWeight="SemiBold" />
+                        <TextBlock Text="Atualização do sistema"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A" />
 
-                        <WrapPanel Margin="0,12,0,0">
-                            <Button Content="Procurar atualizações" Margin="0,0,8,8"
+                        <TextBlock Text="A aplicação procura automaticamente novas versões quando arranca. Os dados não são afetados e é criada uma cópia de segurança antes de atualizar."
+                                   Style="{StaticResource GdrKpiNota}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,3,0,14" />
+
+                        <TextBlock Text="Versão instalada"
+                                   Opacity="0.65"
+                                   FontSize="12" />
+
+                        <TextBlock Text="{Binding VersaoAtual}"
+                                   FontWeight="SemiBold"
+                                   Margin="0,3,0,0" />
+
+                        <WrapPanel Margin="0,14,0,0">
+                            <Button Content="Procurar atualizações"
+                                    Margin="0,0,8,8"
                                     Style="{StaticResource GdrBtnOutline}"
                                     Command="{Binding ProcurarAtualizacaoCommand}" />
-                            <Button Content="Instalar e reiniciar" Margin="0,0,8,8" Style="{StaticResource GdrBtn}"
+
+                            <Button Content="Instalar e reiniciar"
+                                    Margin="0,0,8,8"
+                                    Style="{StaticResource GdrBtn}"
                                     Command="{Binding InstalarAtualizacaoCommand}" />
                         </WrapPanel>
 
-                        <ProgressBar Value="{Binding ProgressoAtualizacao}" Maximum="100" Height="6" Margin="0,4,0,0" />
-                        <TextBlock Text="{Binding EstadoAtualizacao}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <ProgressBar Value="{Binding ProgressoAtualizacao}"
+                                     Maximum="100"
+                                     Height="6"
+                                     Margin="0,6,0,0" />
+
+                        <TextBlock Text="{Binding EstadoAtualizacao}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,8,0,0" />
                     </StackPanel>
                 </materialDesign:Card>
             </Grid>
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>

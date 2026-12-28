@@ -5,366 +5,847 @@
              Background="#F8FAFC">
 
     <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- CARTÕES -->
 
         <Style x:Key="KpiCard" TargetType="Border">
-            <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="{StaticResource GdrBorder}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="18,16" />
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GdrBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18"/>
         </Style>
 
         <Style x:Key="SecaoCard" TargetType="Border">
-            <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="{StaticResource GdrBorder}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Padding" Value="20" />
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GdrBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="20"/>
         </Style>
 
         <Style x:Key="TituloSecao" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
         </Style>
+
+        <!-- BOTÕES DE AÇÃO -->
+
+        <Style x:Key="AcaoRapida" TargetType="Button"
+               BasedOn="{StaticResource GdrBtn}">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="13,0"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="24,20,24,28">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
 
-            <!-- 1. Cabeçalho + Ações Rápidas alinhadas à direita (como na Tesouraria) -->
-            <Grid Margin="0,0,0,20">
+        <StackPanel Margin="26,24,26,30">
+
+            <!-- ============================================== -->
+            <!-- CABEÇALHO                                     -->
+            <!-- ============================================== -->
+
+            <Grid Margin="0,0,0,24">
+
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Olá, Direção" Style="{StaticResource GdrTituloPagina}" />
-                        <Border Background="#E3F2FD" BorderBrush="#BBDEFB" BorderThickness="1"
-                                CornerRadius="12" Padding="10,3" Margin="12,2,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding ChipAno}" FontSize="11.5" FontWeight="SemiBold"
-                                       Foreground="#1565C0" />
+                <StackPanel Grid.Column="0"
+                            VerticalAlignment="Center">
+
+                    <StackPanel Orientation="Horizontal">
+
+                        <TextBlock Text="Olá, Direção"
+                                   Style="{StaticResource GdrTituloPagina}"/>
+
+                        <Border Background="#E3F2FD"
+                                BorderBrush="#BBDEFB"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="10,3"
+                                Margin="12,2,0,0"
+                                VerticalAlignment="Center">
+
+                            <TextBlock Text="{Binding ChipAno}"
+                                       FontSize="11.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#1565C0"/>
+
                         </Border>
+
                     </StackPanel>
-                    <TextBlock Text="Painel geral de gestão • Grupo Desportivo e Recreativo de Cepões — Lamego"
-                               Style="{StaticResource GdrSubtituloPagina}" />
+
+                    <TextBlock
+                        Text="Painel geral de gestão • Grupo Desportivo e Recreativo de Cepões — Lamego"
+                        Style="{StaticResource GdrSubtituloPagina}"
+                        Margin="0,5,0,0"/>
+
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="Lista de Sócios" Command="{Binding IrParaCommand}" CommandParameter="Socios"
-                            Style="{StaticResource GdrBtnOutline}" Margin="0,0,8,0" />
-                    <Button Content="+ Despesa" Command="{Binding RegistarDespesaCommand}"
-                            Style="{StaticResource GdrBtnWarning}" Margin="0,0,8,0" />
-                    <Button Content="Fecho de Bar" Command="{Binding FecharBarCommand}"
-                            Style="{StaticResource GdrBtnDanger}" Margin="0,0,8,0" />
-                    <Button Content="+ Registar Quota" Command="{Binding RegistarQuotaCommand}"
-                            Style="{StaticResource GdrBtn}" />
-                </StackPanel>
+                <!-- AÇÕES RÁPIDAS -->
+
+                <WrapPanel Grid.Column="1"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right">
+
+                    <Button Command="{Binding IrParaCommand}"
+                            CommandParameter="Socios"
+                            Style="{StaticResource GdrBtnOutline}"
+                            Margin="0,0,8,0">
+
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="AccountGroup"
+                                                     Width="17"
+                                                     Height="17"
+                                                     Margin="0,0,7,0"
+                                                     VerticalAlignment="Center"/>
+                            <TextBlock Text="Sócios"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                    </Button>
+
+                    <Button Command="{Binding RegistarDespesaCommand}"
+                            Style="{StaticResource GdrBtnWarning}"
+                            Margin="0,0,8,0">
+
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="CashMinus"
+                                                     Width="17"
+                                                     Height="17"
+                                                     Margin="0,0,7,0"
+                                                     VerticalAlignment="Center"/>
+                            <TextBlock Text="Despesa"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                    </Button>
+
+                    <Button Command="{Binding FecharBarCommand}"
+                            Style="{StaticResource GdrBtnDanger}"
+                            Margin="0,0,8,0">
+
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="CashRegister"
+                                                     Width="17"
+                                                     Height="17"
+                                                     Margin="0,0,7,0"
+                                                     VerticalAlignment="Center"/>
+                            <TextBlock Text="Fecho de Bar"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                    </Button>
+
+                    <Button Command="{Binding RegistarQuotaCommand}"
+                            Style="{StaticResource GdrBtn}">
+
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ReceiptText"
+                                                     Width="17"
+                                                     Height="17"
+                                                     Margin="0,0,7,0"
+                                                     VerticalAlignment="Center"/>
+                            <TextBlock Text="Registar Quota"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                    </Button>
+
+                </WrapPanel>
+
             </Grid>
 
-            <!-- 2. Indicadores (4 KPIs limpos, com a mesma linguagem visual da Tesouraria) -->
-            <UniformGrid Rows="1" Columns="4" Margin="0,0,0,18">
 
-                <!-- Sócios Ativos -->
-                <Border Style="{StaticResource KpiCard}" Margin="0,0,12,0">
+            <!-- ============================================== -->
+            <!-- INDICADORES KPI                                -->
+            <!-- ============================================== -->
+
+            <UniformGrid Rows="1"
+                         Columns="4"
+                         Margin="0,0,0,20">
+
+                <!-- SÓCIOS ATIVOS -->
+
+                <Border Style="{StaticResource KpiCard}"
+                        Margin="0,0,12,0">
+
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="SÓCIOS ATIVOS" Style="{StaticResource GdrKpiTitulo}" />
-                            <TextBlock Text="{Binding SociosAtivos}" Style="{StaticResource GdrKpiValor}" />
-                            <TextBlock Text="{Binding TextoAtivos}" Style="{StaticResource GdrKpiNota}" />
-                            <ProgressBar Value="{Binding PercentagemAtivos}" Maximum="100" Height="5"
-                                         Margin="0,10,0,0" Foreground="#1976D2" Background="#E2E8F0" />
+
+                        <StackPanel>
+
+                            <TextBlock Text="SÓCIOS ATIVOS"
+                                       Style="{StaticResource GdrKpiTitulo}"/>
+
+                            <TextBlock Text="{Binding SociosAtivos}"
+                                       Style="{StaticResource GdrKpiValor}"
+                                       Margin="0,7,0,0"/>
+
+                            <TextBlock Text="{Binding TextoAtivos}"
+                                       Style="{StaticResource GdrKpiNota}"
+                                       Margin="0,3,0,0"/>
+
+                            <ProgressBar Value="{Binding PercentagemAtivos}"
+                                         Maximum="100"
+                                         Height="5"
+                                         Margin="0,12,0,0"
+                                         Foreground="#1976D2"
+                                         Background="#E2E8F0"/>
+
                         </StackPanel>
-                        <Border Grid.Column="1" Width="38" Height="38" CornerRadius="10" Background="#E3F2FD"
+
+                        <Border Grid.Column="1"
+                                Width="42"
+                                Height="42"
+                                CornerRadius="11"
+                                Background="#E3F2FD"
                                 VerticalAlignment="Top">
-                            <materialDesign:PackIcon Kind="AccountGroup" Width="20" Height="20"
-                                                     Foreground="#1976D2" HorizontalAlignment="Center"
-                                                     VerticalAlignment="Center" />
+
+                            <materialDesign:PackIcon Kind="AccountGroup"
+                                                     Width="22"
+                                                     Height="22"
+                                                     Foreground="#1976D2"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"/>
+
                         </Border>
+
                     </Grid>
+
                 </Border>
 
-                <!-- Quotas em Atraso -->
-                <Border Style="{StaticResource KpiCard}" Margin="0,0,12,0">
+
+                <!-- QUOTAS EM ATRASO -->
+
+                <Border Style="{StaticResource KpiCard}"
+                        Margin="0,0,12,0">
+
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="QUOTAS EM ATRASO" Style="{StaticResource GdrKpiTitulo}" />
-                            <TextBlock Text="{Binding QuotasEmAtraso}" Style="{StaticResource GdrKpiValor}" />
-                            <TextBlock Text="{Binding TextoAtraso}" Style="{StaticResource GdrKpiNota}"
-                                       TextTrimming="CharacterEllipsis" />
+
+                        <StackPanel>
+
+                            <TextBlock Text="QUOTAS EM ATRASO"
+                                       Style="{StaticResource GdrKpiTitulo}"/>
+
+                            <TextBlock Text="{Binding QuotasEmAtraso}"
+                                       Style="{StaticResource GdrKpiValor}"
+                                       Margin="0,7,0,0"/>
+
+                            <TextBlock Text="{Binding TextoAtraso}"
+                                       Style="{StaticResource GdrKpiNota}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,3,0,0"/>
+
                         </StackPanel>
-                        <Border Grid.Column="1" Width="38" Height="38" CornerRadius="10" Background="#FFF8E1"
+
+                        <Border Grid.Column="1"
+                                Width="42"
+                                Height="42"
+                                CornerRadius="11"
+                                Background="#FFF8E1"
                                 VerticalAlignment="Top">
-                            <materialDesign:PackIcon Kind="ClockAlertOutline" Width="20" Height="20"
-                                                     Foreground="#B45309" HorizontalAlignment="Center"
-                                                     VerticalAlignment="Center" />
+
+                            <materialDesign:PackIcon Kind="ClockAlertOutline"
+                                                     Width="22"
+                                                     Height="22"
+                                                     Foreground="#B45309"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"/>
+
                         </Border>
+
                     </Grid>
+
                 </Border>
 
-                <!-- Último Fecho de Bar -->
-                <Border Style="{StaticResource KpiCard}" Margin="0,0,12,0">
+
+                <!-- FECHO DE BAR -->
+
+                <Border Style="{StaticResource KpiCard}"
+                        Margin="0,0,12,0">
+
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="ÚLTIMO FECHO DE BAR" Style="{StaticResource GdrKpiTitulo}" />
-                            <TextBlock Text="{Binding UltimoFecho}" Style="{StaticResource GdrKpiValor}" />
-                            <TextBlock Text="{Binding TextoFecho}" Style="{StaticResource GdrKpiNota}"
-                                       TextTrimming="CharacterEllipsis" />
+
+                        <StackPanel>
+
+                            <TextBlock Text="ÚLTIMO FECHO DE BAR"
+                                       Style="{StaticResource GdrKpiTitulo}"/>
+
+                            <TextBlock Text="{Binding UltimoFecho}"
+                                       Style="{StaticResource GdrKpiValor}"
+                                       Margin="0,7,0,0"/>
+
+                            <TextBlock Text="{Binding TextoFecho}"
+                                       Style="{StaticResource GdrKpiNota}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,3,0,0"/>
+
                         </StackPanel>
-                        <Border Grid.Column="1" Width="38" Height="38" CornerRadius="10" Background="#E8F5E9"
+
+                        <Border Grid.Column="1"
+                                Width="42"
+                                Height="42"
+                                CornerRadius="11"
+                                Background="#E8F5E9"
                                 VerticalAlignment="Top">
-                            <materialDesign:PackIcon Kind="CashRegister" Width="20" Height="20"
-                                                     Foreground="#2E7D32" HorizontalAlignment="Center"
-                                                     VerticalAlignment="Center" />
+
+                            <materialDesign:PackIcon Kind="CashRegister"
+                                                     Width="22"
+                                                     Height="22"
+                                                     Foreground="#2E7D32"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"/>
+
                         </Border>
+
                     </Grid>
+
                 </Border>
 
-                <!-- Saldo Disponível -->
+
+                <!-- SALDO DISPONÍVEL -->
+
                 <Border Style="{StaticResource KpiCard}">
+
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="SALDO DISPONÍVEL" Style="{StaticResource GdrKpiTitulo}" />
-                            <TextBlock Text="{Binding SaldoDisponivel}">
+
+                        <StackPanel>
+
+                            <TextBlock Text="SALDO DISPONÍVEL"
+                                       Style="{StaticResource GdrKpiTitulo}"/>
+
+                            <TextBlock Text="{Binding SaldoDisponivel}"
+                                       Margin="0,7,0,0">
+
                                 <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource GdrKpiValor}">
+                                    <Style TargetType="TextBlock"
+                                           BasedOn="{StaticResource GdrKpiValor}">
+
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SaldoNegativo}" Value="True">
-                                                <Setter Property="Foreground" Value="#C62828" />
+                                            <DataTrigger Binding="{Binding SaldoNegativo}"
+                                                         Value="True">
+                                                <Setter Property="Foreground"
+                                                        Value="#C62828"/>
                                             </DataTrigger>
                                         </Style.Triggers>
+
                                     </Style>
                                 </TextBlock.Style>
+
                             </TextBlock>
-                            <TextBlock Text="Contas consolidadas" Style="{StaticResource GdrKpiNota}" />
+
+                            <TextBlock Text="Contas consolidadas"
+                                       Style="{StaticResource GdrKpiNota}"
+                                       Margin="0,3,0,0"/>
+
                         </StackPanel>
-                        <Border Grid.Column="1" Width="38" Height="38" CornerRadius="10" Background="#F1F5F9"
+
+                        <Border Grid.Column="1"
+                                Width="42"
+                                Height="42"
+                                CornerRadius="11"
+                                Background="#F1F5F9"
                                 VerticalAlignment="Top">
-                            <materialDesign:PackIcon Kind="Bank" Width="20" Height="20"
-                                                     Foreground="#334155" HorizontalAlignment="Center"
-                                                     VerticalAlignment="Center" />
+
+                            <materialDesign:PackIcon Kind="Bank"
+                                                     Width="22"
+                                                     Height="22"
+                                                     Foreground="#334155"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center"/>
+
                         </Border>
+
                     </Grid>
+
                 </Border>
+
             </UniformGrid>
 
-            <!-- 3. Conteúdo principal: Atividade Recente à esquerda | Alertas + Gráfico à direita -->
+
+            <!-- ============================================== -->
+            <!-- CONTEÚDO PRINCIPAL                             -->
+            <!-- ============================================== -->
+
             <Grid>
+
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.65*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="1.65*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="1*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Atividade Recente -->
-                <Border Grid.Column="0" Style="{StaticResource SecaoCard}" VerticalAlignment="Top">
+
+                <!-- ATIVIDADE RECENTE -->
+
+                <Border Grid.Column="0"
+                        Style="{StaticResource SecaoCard}"
+                        VerticalAlignment="Top">
+
                     <StackPanel>
-                        <Grid Margin="0,0,0,12">
-                            <TextBlock Text="Atividade Recente &amp; Últimos Movimentos"
-                                       Style="{StaticResource TituloSecao}" VerticalAlignment="Center" />
-                            <Button Content="Ver tudo na Tesouraria →"
-                                    Command="{Binding IrParaCommand}" CommandParameter="Tesouraria"
-                                    Style="{StaticResource GdrBtnText}" Height="30" FontSize="12"
-                                    HorizontalAlignment="Right" Padding="8,0" />
+
+                        <Grid Margin="0,0,0,16">
+
+                            <StackPanel Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+
+                                <Border Background="#E3F2FD"
+                                        Width="34"
+                                        Height="34"
+                                        CornerRadius="9">
+
+                                    <materialDesign:PackIcon Kind="History"
+                                                             Width="19"
+                                                             Height="19"
+                                                             Foreground="#1976D2"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Center"/>
+
+                                </Border>
+
+                                <StackPanel Margin="10,0,0,0"
+                                            VerticalAlignment="Center">
+
+                                    <TextBlock Text="Atividade Recente"
+                                               Style="{StaticResource TituloSecao}"/>
+
+                                    <TextBlock Text="Últimos movimentos financeiros"
+                                               FontSize="11"
+                                               Foreground="{StaticResource GdrTextMuted}"
+                                               Margin="0,3,0,0"/>
+
+                                </StackPanel>
+
+                            </StackPanel>
+
+                            <Button Content="Ver tesouraria"
+                                    Command="{Binding IrParaCommand}"
+                                    CommandParameter="Tesouraria"
+                                    Style="{StaticResource GdrBtnText}"
+                                    Height="30"
+                                    FontSize="12"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Padding="8,0"/>
+
                         </Grid>
 
-                        <DataGrid ItemsSource="{Binding Recentes}" Style="{StaticResource GdrDataGrid}"
-                                  IsHitTestVisible="False" RowHeight="52">
+
+                        <DataGrid ItemsSource="{Binding Recentes}"
+                                  Style="{StaticResource GdrDataGrid}"
+                                  IsHitTestVisible="False"
+                                  RowHeight="52">
+
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="Tipo / Descrição" Width="2*">
+
+                                <DataGridTemplateColumn Header="Tipo / Descrição"
+                                                        Width="2*">
+
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
+
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Tipo}" FontWeight="SemiBold"
-                                                           Foreground="#0F172A" />
-                                                <TextBlock Text="{Binding Descricao}" FontSize="12"
+
+                                                <TextBlock Text="{Binding Tipo}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#0F172A"/>
+
+                                                <TextBlock Text="{Binding Descricao}"
+                                                           FontSize="12"
                                                            Foreground="{StaticResource GdrTextMuted}"
-                                                           TextTrimming="CharacterEllipsis" />
+                                                           TextTrimming="CharacterEllipsis"/>
+
                                             </StackPanel>
+
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
+
                                 </DataGridTemplateColumn>
 
-                                <DataGridTextColumn Header="Data" Width="105"
-                                                    Binding="{Binding Data, StringFormat={}{0:dd/MM/yyyy}}" />
 
-                                <DataGridTemplateColumn Header="Estado / Conta" Width="140">
+                                <DataGridTextColumn Header="Data"
+                                                    Width="105"
+                                                    Binding="{Binding Data, StringFormat={}{0:dd/MM/yyyy}}"/>
+
+
+                                <DataGridTemplateColumn Header="Estado / Conta"
+                                                        Width="140">
+
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border HorizontalAlignment="Left" CornerRadius="12" Padding="10,3"
+
+                                            <Border HorizontalAlignment="Left"
+                                                    CornerRadius="12"
+                                                    Padding="10,3"
                                                     BorderThickness="1">
+
                                                 <Border.Style>
                                                     <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="#F1F5F9" />
-                                                        <Setter Property="BorderBrush" Value="#E2E8F0" />
+
+                                                        <Setter Property="Background"
+                                                                Value="#F1F5F9"/>
+
+                                                        <Setter Property="BorderBrush"
+                                                                Value="#E2E8F0"/>
+
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding EtiquetaVerde}" Value="True">
-                                                                <Setter Property="Background" Value="#E8F5E9" />
-                                                                <Setter Property="BorderBrush" Value="#C8E6C9" />
+
+                                                            <DataTrigger Binding="{Binding EtiquetaVerde}"
+                                                                         Value="True">
+
+                                                                <Setter Property="Background"
+                                                                        Value="#E8F5E9"/>
+
+                                                                <Setter Property="BorderBrush"
+                                                                        Value="#C8E6C9"/>
+
                                                             </DataTrigger>
+
                                                         </Style.Triggers>
+
                                                     </Style>
                                                 </Border.Style>
-                                                <TextBlock Text="{Binding Etiqueta}" FontSize="11.5"
+
+                                                <TextBlock Text="{Binding Etiqueta}"
+                                                           FontSize="11.5"
                                                            FontWeight="SemiBold">
+
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="#334155" />
+
+                                                            <Setter Property="Foreground"
+                                                                    Value="#334155"/>
+
                                                             <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding EtiquetaVerde}" Value="True">
-                                                                    <Setter Property="Foreground" Value="#2E7D32" />
+
+                                                                <DataTrigger Binding="{Binding EtiquetaVerde}"
+                                                                             Value="True">
+
+                                                                    <Setter Property="Foreground"
+                                                                            Value="#2E7D32"/>
+
                                                                 </DataTrigger>
+
                                                             </Style.Triggers>
+
                                                         </Style>
                                                     </TextBlock.Style>
+
                                                 </TextBlock>
+
                                             </Border>
+
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
+
                                 </DataGridTemplateColumn>
+
 
                                 <DataGridTemplateColumn Header="Valor"
-                                                        HeaderStyle="{StaticResource GdrColHeaderDireita}" Width="105">
+                                                        HeaderStyle="{StaticResource GdrColHeaderDireita}"
+                                                        Width="105">
+
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
+
                                             <TextBlock Text="{Binding Valor, StringFormat={}{0:C2}}"
-                                                       FontWeight="Bold" HorizontalAlignment="Right"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Right"
                                                        VerticalAlignment="Center">
+
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#0F172A" />
+
+                                                        <Setter Property="Foreground"
+                                                                Value="#0F172A"/>
+
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Negativo}" Value="True">
-                                                                <Setter Property="Foreground" Value="#C62828" />
+
+                                                            <DataTrigger Binding="{Binding Negativo}"
+                                                                         Value="True">
+
+                                                                <Setter Property="Foreground"
+                                                                        Value="#C62828"/>
+
                                                             </DataTrigger>
+
                                                         </Style.Triggers>
+
                                                     </Style>
                                                 </TextBlock.Style>
+
                                             </TextBlock>
+
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
+
                                 </DataGridTemplateColumn>
+
                             </DataGrid.Columns>
+
                         </DataGrid>
 
-                        <TextBlock Text="Ainda não há movimentos registados." Opacity="0.6"
+
+                        <TextBlock Text="Ainda não há movimentos registados."
+                                   Opacity="0.6"
                                    Margin="0,12,0,0"
-                                   Visibility="{Binding SemMovimentos, Converter={StaticResource BoolToVis}}" />
+                                   Visibility="{Binding SemMovimentos, Converter={StaticResource BoolToVis}}"/>
+
                     </StackPanel>
+
                 </Border>
 
-                <!-- Coluna Direita: Alertas + Receitas vs. Despesas -->
+
+                <!-- COLUNA DIREITA -->
+
                 <StackPanel Grid.Column="2">
 
-                    <!-- Alertas -->
-                    <Border Style="{StaticResource SecaoCard}" Margin="0,0,0,16">
+
+                    <!-- ALERTAS -->
+
+                    <Border Style="{StaticResource SecaoCard}"
+                            Margin="0,0,0,16">
+
                         <StackPanel>
-                            <TextBlock Text="Alertas &amp; Pendências" Style="{StaticResource TituloSecao}"
-                                       Margin="0,0,0,12" />
+
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,0,0,16">
+
+                                <Border Background="#FFF8E1"
+                                        Width="34"
+                                        Height="34"
+                                        CornerRadius="9">
+
+                                    <materialDesign:PackIcon Kind="BellAlertOutline"
+                                                             Width="19"
+                                                             Height="19"
+                                                             Foreground="#B45309"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Center"/>
+
+                                </Border>
+
+                                <StackPanel Margin="10,0,0,0"
+                                            VerticalAlignment="Center">
+
+                                    <TextBlock Text="Alertas &amp; Pendências"
+                                               Style="{StaticResource TituloSecao}"/>
+
+                                    <TextBlock Text="Situações que precisam de atenção"
+                                               FontSize="11"
+                                               Foreground="{StaticResource GdrTextMuted}"
+                                               Margin="0,3,0,0"/>
+
+                                </StackPanel>
+
+                            </StackPanel>
+
 
                             <ItemsControl ItemsSource="{Binding Alertas}">
+
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Command="{Binding DataContext.IrParaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-        CommandParameter="{Binding Destino}"
-        Height="Auto" MinHeight="40"
-        Background="Transparent" BorderThickness="0" Padding="0"
-        Margin="0,0,0,8" HorizontalContentAlignment="Stretch"
-        Cursor="Hand">
+
+                                        <Button Command="{Binding DataContext.IrParaCommand,
+                                                    RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding Destino}"
+                                                Height="Auto"
+                                                MinHeight="44"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Padding="0"
+                                                Margin="0,0,0,8"
+                                                HorizontalContentAlignment="Stretch"
+                                                Cursor="Hand">
+
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
-                                                    <Border x:Name="Caixa" Background="#F8FAFC"
-                    BorderBrush="{StaticResource GdrBorder}"
-                    BorderThickness="1" CornerRadius="8" Padding="12,10">
+
+                                                    <Border x:Name="Caixa"
+                                                            Background="#F8FAFC"
+                                                            BorderBrush="{StaticResource GdrBorder}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="9"
+                                                            Padding="12,11">
+
                                                         <Grid>
+
                                                             <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto" />
-                                                                <ColumnDefinition Width="*" />
-                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
 
-                                                            <materialDesign:PackIcon Grid.Column="0"
-                                             Kind="{Binding Icone}"
-                                             Width="18" Height="18"
-                                             Foreground="{Binding Cor}"
-                                             Margin="0,0,10,0"
-                                             VerticalAlignment="Center" />
+                                                            <materialDesign:PackIcon
+                                                                Grid.Column="0"
+                                                                Kind="{Binding Icone}"
+                                                                Width="19"
+                                                                Height="19"
+                                                                Foreground="{Binding Cor}"
+                                                                Margin="0,0,11,0"
+                                                                VerticalAlignment="Center"/>
 
-                                                            <TextBlock Grid.Column="1" TextWrapping="Wrap"
-                               Foreground="#1E293B" FontSize="12.5"
-                               VerticalAlignment="Center">
-                        <Run Text="{Binding Destaque}" FontWeight="Bold" />
-                        <Run Text=" " />
-                        <Run Text="{Binding Resto}" Foreground="#475569" />
+                                                            <TextBlock Grid.Column="1"
+                                                                       TextWrapping="Wrap"
+                                                                       Foreground="#1E293B"
+                                                                       FontSize="12.5"
+                                                                       VerticalAlignment="Center">
+
+                                                                <Run Text="{Binding Destaque}"
+                                                                     FontWeight="Bold"/>
+
+                                                                <Run Text=" "/>
+
+                                                                <Run Text="{Binding Resto}"
+                                                                     Foreground="#475569"/>
+
                                                             </TextBlock>
 
-                                                            <materialDesign:PackIcon Grid.Column="2"
-                                             Kind="ChevronRight"
-                                             Width="16" Height="16"
-                                             Foreground="#94A3B8"
-                                             VerticalAlignment="Center"
-                                             Margin="6,0,0,0" />
+                                                            <materialDesign:PackIcon
+                                                                Grid.Column="2"
+                                                                Kind="ChevronRight"
+                                                                Width="17"
+                                                                Height="17"
+                                                                Foreground="#94A3B8"
+                                                                VerticalAlignment="Center"
+                                                                Margin="6,0,0,0"/>
+
                                                         </Grid>
+
                                                     </Border>
+
                                                     <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Caixa" Property="Background" Value="#F1F5F9" />
+
+                                                        <Trigger Property="IsMouseOver"
+                                                                 Value="True">
+
+                                                            <Setter TargetName="Caixa"
+                                                                    Property="Background"
+                                                                    Value="#EFF6FF"/>
+
+                                                            <Setter TargetName="Caixa"
+                                                                    Property="BorderBrush"
+                                                                    Value="#BFDBFE"/>
+
                                                         </Trigger>
+
                                                     </ControlTemplate.Triggers>
+
                                                 </ControlTemplate>
                                             </Button.Template>
+
                                         </Button>
+
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
+
                             </ItemsControl>
+
                         </StackPanel>
+
                     </Border>
 
-                    <!-- Gráfico dos últimos 6 meses -->
+
+                    <!-- GRÁFICO -->
+
                     <Border Style="{StaticResource SecaoCard}">
+
                         <StackPanel>
-                            <Grid Margin="0,0,0,10">
-                                <TextBlock Text="Receitas vs. Despesas" Style="{StaticResource TituloSecao}" />
-                                <TextBlock Text="últimos 6 meses" FontSize="11.5"
-                                           Foreground="{StaticResource GdrTextMuted}"
-                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+
+                            <Grid Margin="0,0,0,14">
+
+                                <StackPanel>
+
+                                    <TextBlock Text="Receitas vs. Despesas"
+                                               Style="{StaticResource TituloSecao}"/>
+
+                                    <TextBlock Text="Evolução financeira"
+                                               FontSize="11"
+                                               Foreground="{StaticResource GdrTextMuted}"
+                                               Margin="0,3,0,0"/>
+
+                                </StackPanel>
+
+                                <Border Background="#F1F5F9"
+                                        CornerRadius="10"
+                                        Padding="9,4"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+
+                                    <TextBlock Text="Últimos 6 meses"
+                                               FontSize="10.5"
+                                               Foreground="#475569"/>
+
+                                </Border>
+
                             </Grid>
 
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <Ellipse Width="8" Height="8" Fill="#10B981" VerticalAlignment="Center" />
-                                <TextBlock Text="Receitas" Margin="6,0,14,0" FontSize="12"
-                                           Foreground="{StaticResource GdrTextMuted}" />
-                                <Ellipse Width="8" Height="8" Fill="#EF4444" VerticalAlignment="Center" />
-                                <TextBlock Text="Despesas" Margin="6,0,0,0" FontSize="12"
-                                           Foreground="{StaticResource GdrTextMuted}" />
+
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,0,0,10">
+
+                                <Ellipse Width="8"
+                                         Height="8"
+                                         Fill="#10B981"
+                                         VerticalAlignment="Center"/>
+
+                                <TextBlock Text="Receitas"
+                                           Margin="6,0,16,0"
+                                           FontSize="12"
+                                           Foreground="{StaticResource GdrTextMuted}"/>
+
+                                <Ellipse Width="8"
+                                         Height="8"
+                                         Fill="#EF4444"
+                                         VerticalAlignment="Center"/>
+
+                                <TextBlock Text="Despesas"
+                                           Margin="6,0,0,0"
+                                           FontSize="12"
+                                           Foreground="{StaticResource GdrTextMuted}"/>
+
                             </StackPanel>
+
 
                             <ItemsControl ItemsSource="{Binding Meses}"
                                           Style="{StaticResource GdrGraficoMensal}"
-                                          MinHeight="185" />
+                                          MinHeight="185"/>
+
                         </StackPanel>
+
                     </Border>
+
                 </StackPanel>
+
             </Grid>
+
         </StackPanel>
+
     </ScrollViewer>
+
 </UserControl>
