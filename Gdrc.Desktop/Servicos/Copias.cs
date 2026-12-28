@@ -128,4 +128,13 @@ public static class Copias
         using var db = App.AbrirDb();
         db.Database.Migrate();
     }
+    public static byte[] Instantaneo()
+    {
+        var temp = Path.Combine(Path.GetTempPath(), $"gdrc-{Guid.NewGuid():N}.db");
+        using (var db = App.AbrirDb())
+            db.Database.ExecuteSqlRaw($"VACUUM INTO '{temp.Replace("'", "''")}'");
+        var dados = File.ReadAllBytes(temp);
+        File.Delete(temp);
+        return dados;
+    }
 }

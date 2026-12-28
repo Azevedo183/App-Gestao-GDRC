@@ -27,21 +27,33 @@ public class SincronizacaoR2
     }
 
     // etagAnterior = null significa "ainda não existe nada no R2"
-    public async Task<string> EnviarAsync(string? etagAnterior)
+    public async Task<string?> ObterEtagAsync(CancellationToken ct)
+    {
+        try { return (await _s3.GetObjectMetadataAsync(Bucket, Chave, ct)).ETag; }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound) { return null; }
+    }
+
+    public async Task<string> EnviarAsync(byte[] dados, string? etag, CancellationToken ct)
     {
         var pedido = new PutObjectRequest
         {
             BucketName = Bucket,
             Key = Chave,
-            InputStream = new MemoryStream(Cifra.Cifrar(File.ReadAllBytes(Copias.FazerCopia("sync")), _password)),
+            InputStream = new MemoryStream(Cifra.Cifrar(dados, _password)),
             DisablePayloadSigning = true,
             DisableDefaultChecksumValidation = true
         };
+        if (etag is null) pedido.IfNoneMatch = "*";
+        else pedido.IfMatch = etag;
 
-        if (etagAnterior is null) pedido.IfNoneMatch = "*";
-        else pedido.IfMatch = etagAnterior;
+        return (await _s3.PutObjectAsync(pedido, ct)).ETag;
+    }
 
-        var resposta = await _s3.PutObjectAsync(pedido);
-        return resposta.ETag;
+    public async Task<(byte[] Dados, string Etag)> DescarregarAsync(CancellationToken ct)
+    {
+        using var r = await _s3.GetObjectAsync(Bucket, Chave, ct);
+        using var memoria = new MemoryStream();
+        await r.ResponseStream.CopyToAsync(memoria, ct);
+        return (Cifra.Decifrar(memoria.ToArray(), _password), r.ETag);
     }
 }

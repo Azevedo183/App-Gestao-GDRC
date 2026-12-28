@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace Gdrc.Desktop.Servicos;
 
-public record ConfigR2(string Conta, string IdChave, string Segredo, string Password, string? Etag = null)
+public record ConfigR2(string Conta, string IdChave, string Segredo, string Password, string? Etag = null, string? HashSync = null)
 {
     private static string Ficheiro => Path.Combine(App.PastaDados, "r2.bin");
 

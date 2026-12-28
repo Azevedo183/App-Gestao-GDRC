@@ -88,7 +88,7 @@ public partial class App : Application
             return;
         }
 
-
+        Sincronizador.AoArrancar();
         base.OnStartup(e);   // abre a MainWindow
         _ = VerificarAtualizacaoAoArrancarAsync();
 
@@ -103,6 +103,7 @@ public partial class App : Application
         catch
         {
         }
+        Sincronizador.AoFechar();
         base.OnExit(e);
     }
 

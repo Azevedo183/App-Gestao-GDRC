@@ -397,7 +397,7 @@ public partial class DefinicoesViewModel : ObservableObject
             return;
         }
 
-        new ConfigR2(R2Conta.Trim(), R2IdChave.Trim(), segredo, password, atual?.Etag).Guardar();
+        new ConfigR2(R2Conta.Trim(), R2IdChave.Trim(), segredo, password, atual?.Etag, atual?.HashSync).Guardar();
         caixa.Clear();
         caixaPassword.Clear();
         MensagemR2 = "Configuração guardada.";
@@ -412,9 +412,8 @@ public partial class DefinicoesViewModel : ObservableObject
             if (c is null) { MensagemR2 = "Guarda primeiro a configuração."; return; }
 
             MensagemR2 = "A enviar…";
-            var r2 = new SincronizacaoR2(c.Conta, c.IdChave, c.Segredo, c.Password);
-            var etag = await r2.EnviarAsync(c.Etag);
-            (c with { Etag = etag }).Guardar();
+            var enviou = await Sincronizador.EnviarSeMudouAsync(c);
+            MensagemR2 = enviou ? "Cópia enviada." : "Não há alterações para enviar.";
             MensagemR2 = "Cópia enviada.";
         }
         catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.PreconditionFailed)
